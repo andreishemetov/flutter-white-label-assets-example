@@ -2,6 +2,8 @@
 
 *A practical workspace with two apps, three features, and typed asset contracts.*
 
+[Companion repository on GitHub](https://github.com/andreishemetov/flutter-white-label-assets-example)
+
 Building a second branded Flutter app often starts with a reassuring thought: we already have the features. Change the theme, replace the logo, and we should be close.
 
 Then we open the asset folders.
@@ -405,7 +407,7 @@ The interfaces stay small, the feature code stays reusable, and sharing an illus
 
 ## Run the companion example
 
-From the repository root:
+Clone the [companion repository](https://github.com/andreishemetov/flutter-white-label-assets-example), then run these commands from its root:
 
 ```sh
 make bootstrap

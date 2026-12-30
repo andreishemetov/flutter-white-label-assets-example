@@ -7,8 +7,8 @@ Suggested subtitle: **A practical workspace with two apps, three features, and t
 Suggested Medium tags: Flutter, Dart, Software Architecture, Mobile Development, White Label.
 
 The article is written in English and uses only fictional names and original artwork.
-Before publication, publish this example repository to an account you control and add
-its real public URL at the beginning and end of the draft. No URL has been invented.
+Companion repository: [flutter-white-label-assets-example](https://github.com/andreishemetov/flutter-white-label-assets-example).
+The draft includes this public URL near the beginning and in the run instructions.
 
 Medium does not render Mermaid directly. Upload `images/architecture.svg` if supported,
 or use `images/architecture.png`. Six actual browser screenshots are included: `aurora-auth.png`, `aurora-profile.png`,

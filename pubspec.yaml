@@ -1,0 +1,17 @@
+name: white_label_assets_example
+publish_to: none
+environment:
+  sdk: ^3.11.0
+workspace:
+  - apps/aurora_app
+  - apps/ember_app
+  - packages/ui_kit
+  - packages/demo_domain
+  - packages/app_shell
+  - packages/features/feature_auth
+  - packages/features/feature_profile
+  - packages/features/feature_settings
+  - packages/brands/brand_aurora
+  - packages/brands/brand_ember
+dev_dependencies:
+  flutter_lints: ^6.0.0

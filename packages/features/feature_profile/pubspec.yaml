@@ -1,0 +1,21 @@
+name: feature_profile
+publish_to: none
+version: 1.0.0
+environment:
+  sdk: ^3.11.0
+resolution: workspace
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_kit:
+    path: ../../ui_kit
+  demo_domain:
+    path: ../../demo_domain
+  flutter_bloc: ^8.1.6
+  provider: ^6.1.5+1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true

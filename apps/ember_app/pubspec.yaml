@@ -1,0 +1,21 @@
+name: ember_app
+publish_to: none
+version: 1.0.0
+environment:
+  sdk: ^3.11.0
+resolution: workspace
+dependencies:
+  flutter:
+    sdk: flutter
+  app_shell:
+    path: ../../packages/app_shell
+  demo_domain:
+    path: ../../packages/demo_domain
+  brand_ember:
+    path: ../../packages/brands/brand_ember
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true

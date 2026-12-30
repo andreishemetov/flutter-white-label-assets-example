@@ -1,0 +1,138 @@
+# Flutter white-label assets example
+
+Two fictional brands. Three shared features. One set of feature implementations.
+
+Aurora and Ember are separate Flutter applications with original SVG artwork,
+independent brand packages, and mocked authentication, profile, and settings flows.
+The example accompanies [the article draft](medium-draft.md).
+
+## Requirements
+
+- Flutter **3.41.0**, Dart **3.11.0** (the tested SDK; see `.fvmrc`).
+- Chrome for `flutter run -d chrome`.
+- Python 3 for the optional bundle verification script.
+
+Open `white-label-assets.code-workspace` in VS Code or Cursor, or open this directory
+in your editor. Run every Make command below from this repository root.
+
+```sh
+make bootstrap
+make gen
+make run-aurora
+# In another terminal:
+make run-ember
+```
+
+The native Android/iOS launch projects are included. Native builds require their
+usual platform toolchains; verification for this example targets tests and web.
+If you use FVM, prefix direct Flutter/Dart commands with `fvm`, or select the pinned
+SDK in your editor. The Makefile assumes that the correct SDK is on PATH.
+
+## Try the flows
+
+Use **Fill demo account**, then **Continue**, or type:
+
+- Email: `avery@example.com`
+- Password: `demo1234`
+
+An incorrect password demonstrates the branded error illustration. After sign-in,
+edit the profile name and biography; the activity list updates. Open Settings,
+change preferences, save to apply dark appearance, and sign out using the dialog.
+The repository stores edits in memory until restart. This is a UI demonstration,
+not production authentication; there is no backend, persisted session, or network API.
+
+## Workspace
+
+```text
+apps/
+  aurora_app/                 # Aurora entry point; depends on brand_aurora
+  ember_app/                  # Ember entry point; depends on brand_ember
+packages/
+  brands/
+    brand_aurora/             # Concrete adapters + original files + FlutterGen
+    brand_ember/
+  features/
+    feature_auth/            # AuthAssets + sign-in flow
+    feature_profile/         # ProfileAssets + editable profile
+    feature_settings/        # SettingsAssets + preferences and sign-out
+  ui_kit/                    # AssetRef, CommonAssets, small shared widgets
+  demo_domain/               # Models, repository contract, in-memory mock
+  app_shell/                 # Application composition; AppAssets + provider scope
+medium-draft.md              # English article draft
+article/
+  images/                    # Architecture and UI figures
+scripts/
+  check_bundles.py
+```
+
+`app_shell` is an application composition package, not a foundational shared layer.
+It imports the three features. Features never import a brand or another feature.
+Brands implement the contracts and reference their own generated asset paths.
+
+`AppAssetsScope` provides four contracts above `MaterialApp`, so pages, dialogs,
+and sheets share the same brand configuration. Feature widgets read their own
+contract with `context.read<AuthAssets>()`, for example. Asset configuration is
+static during an app session. For live brand switching, use a reactive read and
+an explicit replacement strategy.
+
+## Assets and deduplication
+
+Each brand owns six files:
+
+```text
+assets/common/logo.svg
+assets/common/empty_state.svg
+assets/auth/welcome.svg
+assets/profile/avatar.svg
+assets/settings/notifications.svg
+assets/settings/saved.svg
+```
+
+Eight semantic getters map to these six files. `common.emptyState`,
+`auth.errorIllustration`, and `profile.emptyActivity` return the same physical
+package path. Contracts describe usage; files describe storage.
+
+The artwork is original to this example. The exact-content check uses SHA-256 to
+find identical bytes. It does not detect perceptually similar images. There are
+no duplicate image copies within a brand. Branding remains independent: the two
+brands intentionally own different artwork.
+
+FlutterGen generates file accessors; it does not generate feature interfaces or
+brand adapters. After adding or renaming files, update `pubspec.yaml` as needed,
+run `make gen`, and implement any new semantic getter in both brands. Generated
+files are included for convenient reading and must not be edited manually.
+
+Flutter does **not** remove a declared image just because a getter is unused.
+A selected dependency's declared assets are bundled. Keep each app dependent on
+its own brand and inspect output with the SDK you ship. The bundle check verifies
+this property for the two web builds; it is not an APK size benchmark.
+
+## Verify
+
+```sh
+make analyze
+make test
+make build-web
+make check-bundles
+```
+
+Each app has a real sign-in/edit/settings/sign-out widget journey, a small-phone
+layout smoke test, and an asset availability / brand isolation test. The separate
+Python check inspects release web files and compares their bytes with the sources.
+
+See [the verification record](VERIFICATION.md) for the actual checks and their limits.
+
+## Add another brand
+
+1. Add a workspace brand package with its own artwork and asset declarations.
+2. Configure FlutterGen with package-aware output and generate accessors.
+3. Implement `AppAssets` and the four typed contracts.
+4. Add an app entry point with its theme seed and only that brand dependency.
+5. Verify the app flow and inspect its built asset bundle.
+
+No existing feature implementation needs to change. New required interface
+members do require every implementing brand to be updated. Dart catches missing
+implementations; missing provider ancestry or missing asset files still requires
+runtime tests.
+
+All names, data, and artwork in this repository are fictional.

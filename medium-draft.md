@@ -1,0 +1,427 @@
+# White-Label Assets in Flutter: Shared Features, Different Brands
+
+*A practical workspace with two apps, three features, and typed asset contracts.*
+
+Building a second branded Flutter app often starts with a reassuring thought: we already have the features. Change the theme, replace the logo, and we should be close.
+
+Then we open the asset folders.
+
+Authentication has its own welcome illustration. Profile has an empty state that looks suspiciously like the one in another package. Settings imports a generated image class with the first app's name in it. A shared package contains files that only one brand needs.
+
+The screens are reusable, but their visual dependencies are not.
+
+I wanted a small boundary that would let a feature say, “I need a welcome illustration,” while leaving the application to decide what that illustration should be. I also wanted the files to have a clear owner, so reusing an image would not mean copying it into another folder.
+
+This article builds that boundary in a runnable example: two fictional brands, Aurora and Ember, sharing authentication, profile, and settings.
+
+![Aurora uses the shared authentication screen with its own artwork and color palette.](article/images/aurora-auth.png)
+
+## What the example needs to do
+
+Before choosing an abstraction, I wrote down the behavior I wanted:
+
+- A feature should work with either brand without importing a brand package.
+- Each brand should own its files and their generated accessors.
+- Two feature requirements should be able to point to one physical file.
+- An application should depend on its selected brand.
+- Missing contract implementations should be visible during development.
+- The example should contain real UI flows, so the wiring can be tested.
+
+There is one distinction to keep in mind throughout the implementation: **a semantic asset requirement and an image file are different things**.
+
+`errorIllustration` describes a role in a screen. `assets/common/empty_state.svg` describes a file. Several roles can use that file, and another brand can make a different choice.
+
+## Start with the workspace
+
+Here is the part of the repository that matters for asset ownership:
+
+```text
+apps/
+  aurora_app/
+  ember_app/
+packages/
+  brands/
+    brand_aurora/
+    brand_ember/
+  features/
+    feature_auth/
+    feature_profile/
+    feature_settings/
+  ui_kit/
+  demo_domain/
+  app_shell/
+```
+
+The applications are small entry points. The features contain the screens and their state. The brand packages contain the artwork and the adapters that satisfy the feature contracts.
+
+`ui_kit` holds the shared asset reference and a few visual primitives. `demo_domain` supplies the models and an in-memory repository. `app_shell` is the application composition layer: it knows which features make up this example and installs their asset providers.
+
+That last responsibility matters. A package that composes several features belongs at the application boundary. It should not become a low-level shared library that every feature imports.
+
+The repository uses a Dart pub workspace, so dependency resolution and the lockfile are shared. Its packages still have explicit dependencies. Neither feature code nor its public asset contracts need to know that Aurora or Ember exists.
+
+## Give a file its package identity
+
+Flutter package assets need both a path and a package owner. Keeping only the path makes it easy to look for a file in the application bundle under the wrong key.
+
+I use a small value object:
+
+```dart
+final class AssetRef {
+  const AssetRef({required this.path, required this.package});
+
+  final String path;
+  final String package;
+
+  String get keyName => 'packages/$package/$path';
+
+  Widget svg({
+    double? width,
+    double? height,
+    BoxFit fit = BoxFit.contain,
+    String? semanticLabel,
+  }) => SvgPicture.asset(
+    path,
+    package: package,
+    width: width,
+    height: height,
+    fit: fit,
+    semanticsLabel: semanticLabel,
+    excludeFromSemantics: semanticLabel == null,
+  );
+}
+```
+
+The full implementation also has a raster-image helper. The SVG helper is the one used by this demo.
+
+An `AssetRef` does not load or copy anything by itself. It preserves the information needed to load the file later. The same reference can be passed around without introducing another physical image.
+
+I kept this type deliberately small. A production application might need separate types for animations, localized assets, or remote images. Those requirements do not need to be solved to establish ownership for bundled illustrations.
+
+## Let features describe what they need
+
+Authentication declares two roles:
+
+```dart
+abstract interface class AuthAssets {
+  AssetRef get welcomeIllustration;
+  AssetRef get errorIllustration;
+}
+```
+
+Profile has its own contract:
+
+```dart
+abstract interface class ProfileAssets {
+  AssetRef get avatar;
+  AssetRef get emptyActivity;
+}
+```
+
+Settings asks for a notifications illustration and a saved-state illustration. The shared UI contract contains the logo and a general empty state:
+
+```dart
+abstract interface class SettingsAssets {
+  AssetRef get notificationsIllustration;
+  AssetRef get savedIllustration;
+}
+
+abstract interface class CommonAssets {
+  AssetRef get logo;
+  AssetRef get emptyState;
+}
+```
+
+These are semantic interfaces. They do not expose directory names, generated classes, or a particular brand's naming conventions.
+
+A useful consequence appears when a feature grows. If I add a required getter to `AuthAssets`, concrete implementations that do not supply it fail static analysis. I get a list of brands that need updating.
+
+This does not prove that the file exists or that a provider is present above a widget. Those are separate properties, and we will test them separately.
+
+## Compose the contracts instead of merging their members
+
+The application needs all four contracts:
+
+```dart
+abstract interface class AppAssets {
+  CommonAssets get common;
+  AuthAssets get auth;
+  ProfileAssets get profile;
+  SettingsAssets get settings;
+}
+```
+
+Why not make one large interface implement every feature interface?
+
+Because feature names provide useful context. Two features might both want an `errorIllustration`, yet need different artwork. With `assets.auth.errorIllustration` and `assets.profile.emptyActivity`, each decision remains independent.
+
+Composition also allows sharing. Independence does not require separate files; it means the brand gets to choose the mapping.
+
+## Put the files in the brand
+
+Aurora owns this asset tree:
+
+```text
+brand_aurora/
+  assets/
+    common/
+      logo.svg
+      empty_state.svg
+    auth/
+      welcome.svg
+    profile/
+      avatar.svg
+    settings/
+      notifications.svg
+      saved.svg
+```
+
+Ember has the same roles with its own artwork. All illustrations in the example were created for the demo.
+
+Each package declares its asset directories and enables package-aware FlutterGen output. For Aurora, the relevant configuration is:
+
+```yaml
+flutter:
+  assets:
+    - assets/common/
+    - assets/auth/
+    - assets/profile/
+    - assets/settings/
+
+flutter_gen:
+  output: lib/src/gen/
+  assets:
+    outputs:
+      package_parameter_enabled: true
+      class_name: AuroraFiles
+  integrations:
+    flutter_svg: true
+```
+
+FlutterGen provides typed access to the files. Our interfaces describe what the features need. A small adapter connects the two:
+
+```dart
+AssetRef _asset(String path) => AssetRef(
+  path: path,
+  package: AuroraFiles.package,
+);
+
+final class _AuroraAuthAssets implements AuthAssets {
+  const _AuroraAuthAssets();
+
+  @override
+  AssetRef get welcomeIllustration =>
+      _asset(AuroraFiles.auth.welcome.path);
+
+  @override
+  AssetRef get errorIllustration =>
+      _asset(AuroraFiles.common.emptyState.path);
+}
+```
+
+The brand's public entry point assembles its adapters:
+
+```dart
+final class AuroraAssets implements AppAssets {
+  const AuroraAssets();
+
+  @override
+  CommonAssets get common => const _AuroraCommonAssets();
+
+  @override
+  AuthAssets get auth => const _AuroraAuthAssets();
+
+  @override
+  ProfileAssets get profile => const _AuroraProfileAssets();
+
+  @override
+  SettingsAssets get settings => const _AuroraSettingsAssets();
+}
+```
+
+The Ember implementation follows the same contracts and uses `EmberFiles`. The features stay unchanged.
+
+## Reuse files through mappings
+
+Here is the part that removes a common source of duplication.
+
+Aurora maps three semantic roles to one file:
+
+| Requirement | Physical file in `brand_aurora` |
+| --- | --- |
+| `common.emptyState` | `assets/common/empty_state.svg` |
+| `auth.errorIllustration` | `assets/common/empty_state.svg` |
+| `profile.emptyActivity` | `assets/common/empty_state.svg` |
+
+The adapters each return a reference to that same package path. There is no `auth/error.svg` copy and no `profile/empty.svg` copy.
+
+Across the four contracts, each brand exposes eight getters backed by six physical SVG files.
+
+This is an ownership convention supported by typed mappings. It is not an automatic deduplication engine. If someone copies the same file under another name, an interface will not discover it. The example includes a byte-hash check for identical files; visually similar images with different bytes would need a separate comparison process.
+
+The directory name `common` also does not create sharing on its own. Sharing happens because several adapters return the same reference.
+
+## Install providers once, above navigation
+
+At the application boundary, `AppAssetsScope` exposes the contracts:
+
+```dart
+class AppAssetsScope extends StatelessWidget {
+  const AppAssetsScope({
+    required this.assets,
+    required this.child,
+    super.key,
+  });
+
+  final AppAssets assets;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MultiProvider(
+    providers: [
+      Provider<CommonAssets>.value(value: assets.common),
+      Provider<AuthAssets>.value(value: assets.auth),
+      Provider<ProfileAssets>.value(value: assets.profile),
+      Provider<SettingsAssets>.value(value: assets.settings),
+    ],
+    child: child,
+  );
+}
+```
+
+The scope wraps the app's `MaterialApp`, so its navigator, pages, dialogs, and bottom sheets share the same configuration. Placing providers inside a single route would make them unavailable to some routes created by the surrounding navigator.
+
+Inside authentication, the feature reads its own interface:
+
+```dart
+final assets = context.read<AuthAssets>();
+
+assets.welcomeIllustration.svg(
+  height: 190,
+  semanticLabel: 'Welcome illustration',
+);
+```
+
+There is no import from `brand_aurora` in that widget. The feature does not choose a file and does not search for a brand name.
+
+The example selects its brand at startup, so a non-listening `read` is appropriate. A product that switches brands during a running session would need reactive reads and a clear replacement strategy.
+
+There is also a tradeoff here: Provider resolves widget ancestry at runtime. Supplying the application-level `AppAssets` is required by the app constructor, but mounting an isolated feature without its provider still produces a runtime error. A feature integration test should cover that wiring.
+
+## Keep the app entry point small
+
+Aurora's entry point chooses its assets, name, and color seed:
+
+```dart
+class AuroraApp extends StatelessWidget {
+  const AuroraApp({this.repository, super.key});
+
+  final AccountRepository? repository;
+
+  @override
+  Widget build(BuildContext context) => DemoApp(
+    name: 'Aurora',
+    tagline: 'A little more possibility.',
+    seedColor: const Color(0xFF167D8D),
+    assets: const AuroraAssets(),
+    repository: repository,
+  );
+}
+```
+
+Ember supplies `EmberAssets` and its own presentation values. The shared shell constructs the same flows for both applications.
+
+The full relationship looks like this:
+
+![Two applications select independent brand implementations of the same feature contracts.](article/images/architecture.png)
+
+*Feature code depends on contracts. Brand adapters connect those contracts to package-owned files. The application installs one brand above navigation.*
+
+## Make the example behave like an app
+
+I did not want the repository to stop at three static screens.
+
+Authentication validates the form, shows a loading state, and displays the brand's error illustration for incorrect credentials. A button fills the fictional demo credentials.
+
+After sign-in, Profile loads an in-memory account. Editing the display name and biography updates the screen and adds an activity entry. Settings lets you change notifications, a weekly digest, and dark appearance. Saving applies the appearance preference, and a confirmation dialog handles sign-out.
+
+Both apps use the same repository contract and mock implementation. State is managed with Blocs; repositories are constructor-injected. The asset providers only supply visual dependencies.
+
+The mock retains edits until the app restarts. It does not represent secure authentication, persistent storage, or a backend integration. Keeping those concerns small makes the asset boundary easier to inspect.
+
+![Ember supplies a different visual identity to the same settings feature.](article/images/ember-settings.png)
+
+## Check the bundle, not just the Dart imports
+
+Moving files into brand packages can remove duplicate storage and give an app a narrower dependency graph. It does not introduce per-image tree shaking.
+
+If a selected dependency declares an asset, do not assume Flutter will omit it because no getter was called. An unused declared illustration can still be bundled.
+
+There is a second detail in a pub workspace: both brands are available to dependency resolution. That alone should not be confused with both brands being runtime dependencies of each app. Flutter tooling has had workspace asset-bundling issues in the past, so I prefer checking the output produced by the actual SDK.
+
+For this example, the check builds each release web app and inspects its asset directory:
+
+```sh
+make build-web
+make check-bundles
+```
+
+The script verifies six matching SVG files for the selected brand, no asset directory for the other brand, and no identical file copies within the source brand. It compares bundled bytes with the originals as well.
+
+That gives us a concrete, limited claim about these web builds. It is not an Android download-size benchmark, and it does not replace checking Android or iOS artifacts with the SDK and build configuration you ship.
+
+## Test the boundary at three levels
+
+The tests answer different questions:
+
+1. Do all eight semantic references resolve to real bundled files, with six distinct physical keys?
+2. Can each application complete sign-in, profile editing, preference saving, and sign-out with its provider configuration?
+3. Does the release web output contain only the selected brand's artwork?
+
+There is also a small-phone layout smoke test for the sign-in screen. The same journey runs for Aurora and Ember, which makes the shared implementation visible in behavior rather than only in a folder diagram.
+
+Static analysis catches incomplete interface implementations. Asset-loading tests catch broken paths or declarations. Widget tests catch missing providers and integration mistakes. Inspecting the release output catches a different class of packaging problem.
+
+No single check substitutes for the others.
+
+## Adding the next brand
+
+A third brand needs its own package, its files, and implementations of the existing contracts. Its application selects that package and supplies the theme values.
+
+The authentication, profile, and settings implementations do not change.
+
+A new feature requirement is a different kind of change. Adding a required getter means updating every implementing brand. That maintenance is intentional: the feature is asking each application to make a visual decision.
+
+For a single small app, this structure may be more machinery than the asset set needs. It becomes useful when features are shared across products and asset ownership is starting to spread across package boundaries.
+
+What I like about this arrangement is that each question has a clear place to be answered:
+
+- What does the screen need? The feature contract.
+- Which file should satisfy it? The brand adapter.
+- Where does the file live? Its owning package.
+- Which brand does this application use? The application entry point.
+
+The interfaces stay small, the feature code stays reusable, and sharing an illustration becomes a mapping decision instead of another copy operation.
+
+## Run the companion example
+
+From the repository root:
+
+```sh
+make bootstrap
+make gen
+make run-aurora
+# In a separate terminal:
+make run-ember
+```
+
+Use `avery@example.com` and `demo1234`, or press **Fill demo account**.
+
+Run `make analyze` and `make test` for the code and flow checks. The repository README explains the package structure and the bundle verification commands.
+
+## References
+
+- [Flutter: Assets and images](https://docs.flutter.dev/ui/assets/assets-and-images)
+- [Dart: Pub workspaces](https://dart.dev/tools/pub/workspaces)
+- [Flutter: Package dependencies](https://docs.flutter.dev/packages-and-plugins/dependency-management)
+- [Flutter issue: Asset bundling in pub workspaces](https://github.com/flutter/flutter/issues/160142)

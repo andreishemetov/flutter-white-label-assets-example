@@ -56,6 +56,14 @@ class _SettingsContent extends StatelessWidget {
               SectionCard(
                 child: Column(
                   children: [
+                    Row(
+                      children: [
+                        AvatarWidget(asset: context.read<UiKitAsstes>().avatar, size: 36),
+                        const SizedBox(width: 12),
+                        const Expanded(child: Text('Your account preferences')),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
                     assets.notificationsIllustration.svg(
                       height: 120,
                       semanticLabel: 'Preferences illustration',

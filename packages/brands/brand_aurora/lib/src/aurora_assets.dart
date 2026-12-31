@@ -10,44 +10,27 @@ AssetRef _asset(String path) => AssetRef(path: path, package: AuroraFiles.packag
 
 final class AuroraAssets implements AppAssets {
   const AuroraAssets();
-  @override
-  UiKitAsstes get common => const _AuroraUiKitAsstes();
-  @override
-  AuthAssets get auth => const _AuroraAuthAssets();
-  @override
-  ProfileAssets get profile => const _AuroraProfileAssets();
-  @override
-  SettingsAssets get settings => const _AuroraSettingsAssets();
-}
 
-final class _AuroraUiKitAsstes implements UiKitAsstes {
-  const _AuroraUiKitAsstes();
   @override
-  AssetRef get logo => _asset(AuroraFiles.common.logo.path);
-  @override
-  AssetRef get emptyState => _asset(AuroraFiles.common.emptyState.path);
-}
+  UiKitAsstes get common => UiKitAsstes(
+    logo: _asset(AuroraFiles.common.logo.path),
+    emptyState: _asset(AuroraFiles.common.emptyState.path),
+    avatar: _asset(AuroraFiles.profile.avatar.path),
+  );
 
-final class _AuroraAuthAssets implements AuthAssets {
-  const _AuroraAuthAssets();
   @override
-  AssetRef get welcomeIllustration => _asset(AuroraFiles.auth.welcome.path);
-  @override
-  AssetRef get errorIllustration => _asset(AuroraFiles.common.emptyState.path);
-}
+  AuthAssets get auth => AuthAssets(
+    welcomeIllustration: _asset(AuroraFiles.auth.welcome.path),
+    errorIllustration: _asset(AuroraFiles.common.emptyState.path),
+  );
 
-final class _AuroraProfileAssets implements ProfileAssets {
-  const _AuroraProfileAssets();
   @override
-  AssetRef get avatar => _asset(AuroraFiles.profile.avatar.path);
-  @override
-  AssetRef get emptyActivity => _asset(AuroraFiles.common.emptyState.path);
-}
+  ProfileAssets get profile =>
+      ProfileAssets(emptyActivity: _asset(AuroraFiles.common.emptyState.path));
 
-final class _AuroraSettingsAssets implements SettingsAssets {
-  const _AuroraSettingsAssets();
   @override
-  AssetRef get notificationsIllustration => _asset(AuroraFiles.settings.notifications.path);
-  @override
-  AssetRef get savedIllustration => _asset(AuroraFiles.settings.saved.path);
+  SettingsAssets get settings => SettingsAssets(
+    notificationsIllustration: _asset(AuroraFiles.settings.notifications.path),
+    savedIllustration: _asset(AuroraFiles.settings.saved.path),
+  );
 }

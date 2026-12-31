@@ -41,7 +41,8 @@ Creating another app is separate scope unless the user also requests it.
    Keep files under this brand's `assets/` directories, including shared-in-brand art.
 6. Run `flutter pub get` after updating workspace membership. Generate accessors
    from the new brand directory with `dart run build_runner build`.
-7. Implement all contracts with private adapters and a public `SolarAssets` root.
+7. Implement `AppAssets` with a public `SolarAssets` root and use existing contract
+   constructors with required AssetRef arguments for its getters.
    Wrap generated paths in `AssetRef(path: ..., package: SolarFiles.package)`.
    Do not edit the generated file or erase package ownership.
 8. Wire the target app to this brand when requested by the task, updating its
@@ -77,10 +78,23 @@ packages/brands/brand_solar/
 ```
 
 `SolarAssets implements AppAssets` exposes separate common/auth/profile/settings
-adapters. Several adapters may reuse `SolarFiles.common.emptyState.path`. The
+values constructed with their required arguments. Several adapters may reuse `SolarFiles.common.emptyState.path`. The
 app imports `brand_solar` and passes `const SolarAssets()` into `DemoApp`; Ember
 continues using `brand_ember`. Renaming the app or changing its theme requires that
 scope in the request, rather than following automatically from a package name.
 
 Report the destination, discovered contracts, deduplication mappings, app wiring,
 and verification limits. Do not claim individual unused images are tree-shaken.
+
+## Required references and reusable widgets
+
+All semantic getters return non-null `AssetRef` values. Keep their constructors'
+arguments required. New roles require a getter, required constructor argument,
+concrete field, app inventory entry, and an explicit mapping in every brand.
+Missing mappings must be reported or completed within the requested scope;
+never hide them with an implicit fallback.
+
+`UiKitAsstes.avatar` is an ordinary `AssetRef`, and `AvatarWidget(asset: ...)`
+requires it. Both brands own their avatar file; `ui_kit` and feature packages
+ship no images or generated image accessors. Do not add default-asset classes,
+fallback resolvers, or copies of brand files to those packages.

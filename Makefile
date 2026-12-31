@@ -7,12 +7,13 @@ gen:
 	cd packages/brands/brand_ember && dart run build_runner build
 
 format:
-	dart format apps/*/lib apps/*/test packages/*/lib packages/features/*/lib packages/brands/*/lib
+	dart format apps/*/lib apps/*/test packages/ui_kit/test packages/*/lib packages/features/*/lib packages/brands/*/lib
 
 analyze:
 	flutter analyze
 
 test:
+	cd packages/ui_kit && flutter test
 	cd apps/aurora_app && flutter test
 	cd apps/ember_app && flutter test
 

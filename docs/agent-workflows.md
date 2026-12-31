@@ -66,16 +66,24 @@ Bind supplied artwork to a brand:
 ```
 
 For Codex, use `$add-brand-asset`. Use `feature=common` for a role in
-`UiKitAsstes`. With no brand, no file is copied. A new required getter leaves
-concrete adapters incomplete until mappings are supplied; the agent reports that
-rather than choosing arbitrary fallback artwork. A single-brand mapping does not
-silently update every other brand. For a compiling end-to-end change, provide the
-mapping for both Aurora and Ember in the request.
+`UiKitAsstes`. With no brand, no file is copied. A new role requires its getter,
+required constructor argument, and inventory entry. Each brand must supply a
+reference before the apps compile. A single-brand mapping does not silently
+populate other brands; supply both Aurora and Ember mappings for an end-to-end
+compiling change.
 
 Deduplication means reusing an existing physical file for matching bytes. The
 current checker does not compare visually similar artwork, and it checks only
 SVGs for the two original brands. Workflows describe how to extend its inventory
 and scope when the example grows.
+
+## Explicit package integration
+
+The application supplies every image through a brand package. `ui_kit` and feature
+packages contain contracts and widgets, not image files or implicit defaults.
+`AvatarWidget` requires its `asset` argument, and all contract constructors require
+their references. Add a new required role to the interface, constructor, concrete
+implementation, inventory, and each brand mapping together.
 
 ## Maintaining these instructions
 

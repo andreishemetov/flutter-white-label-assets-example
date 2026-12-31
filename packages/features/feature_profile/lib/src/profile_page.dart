@@ -46,7 +46,7 @@ class _ProfileContent extends StatelessWidget {
               SectionCard(
                 child: Column(
                   children: [
-                    assets.avatar.svg(width: 108, height: 108, semanticLabel: 'Profile avatar'),
+                    AvatarWidget(asset: context.read<UiKitAsstes>().avatar, size: 108),
                     const SizedBox(height: 14),
                     Text(
                       profile.name,

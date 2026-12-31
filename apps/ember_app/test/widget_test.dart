@@ -3,6 +3,7 @@ import 'package:brand_ember/brand_ember.dart';
 import 'package:demo_domain/demo_domain.dart';
 import 'package:app_shell/app_shell.dart';
 import 'package:flutter/material.dart';
+import 'package:ui_kit/ui_kit.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,6 +13,7 @@ void main() {
     final keys = assets.all.map((asset) => asset.keyName).toSet();
     expect(assets.all.length, 8);
     expect(keys.length, 6);
+    expect(assets.common.avatar.package, 'brand_ember');
     expect(assets.auth.errorIllustration.keyName, assets.common.emptyState.keyName);
     expect(assets.profile.emptyActivity.keyName, assets.common.emptyState.keyName);
     for (final key in keys) {
@@ -51,6 +53,9 @@ void main() {
     await tester.tap(find.byKey(const Key('settings-save')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('settings-saved')), findsOneWidget);
+    expect(find.byType(AvatarWidget), findsOneWidget);
+    final avatar = tester.widget<AvatarWidget>(find.byType(AvatarWidget));
+    expect(avatar.asset.package, 'brand_ember');
     final context = tester.element(find.byKey(const Key('settings-save')));
     expect(Theme.of(context).brightness, Brightness.dark);
     await tester.ensureVisible(find.byKey(const Key('settings-sign-out')));

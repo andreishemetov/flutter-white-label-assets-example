@@ -10,44 +10,27 @@ AssetRef _asset(String path) => AssetRef(path: path, package: EmberFiles.package
 
 final class EmberAssets implements AppAssets {
   const EmberAssets();
-  @override
-  UiKitAsstes get common => const _EmberUiKitAsstes();
-  @override
-  AuthAssets get auth => const _EmberAuthAssets();
-  @override
-  ProfileAssets get profile => const _EmberProfileAssets();
-  @override
-  SettingsAssets get settings => const _EmberSettingsAssets();
-}
 
-final class _EmberUiKitAsstes implements UiKitAsstes {
-  const _EmberUiKitAsstes();
   @override
-  AssetRef get logo => _asset(EmberFiles.common.logo.path);
-  @override
-  AssetRef get emptyState => _asset(EmberFiles.common.emptyState.path);
-}
+  UiKitAsstes get common => UiKitAsstes(
+    avatar: _asset(EmberFiles.profile.avatar.path),
+    logo: _asset(EmberFiles.common.logo.path),
+    emptyState: _asset(EmberFiles.common.emptyState.path),
+  );
 
-final class _EmberAuthAssets implements AuthAssets {
-  const _EmberAuthAssets();
   @override
-  AssetRef get welcomeIllustration => _asset(EmberFiles.auth.welcome.path);
-  @override
-  AssetRef get errorIllustration => _asset(EmberFiles.common.emptyState.path);
-}
+  AuthAssets get auth => AuthAssets(
+    welcomeIllustration: _asset(EmberFiles.auth.welcome.path),
+    errorIllustration: _asset(EmberFiles.common.emptyState.path),
+  );
 
-final class _EmberProfileAssets implements ProfileAssets {
-  const _EmberProfileAssets();
   @override
-  AssetRef get avatar => _asset(EmberFiles.profile.avatar.path);
-  @override
-  AssetRef get emptyActivity => _asset(EmberFiles.common.emptyState.path);
-}
+  ProfileAssets get profile =>
+      ProfileAssets(emptyActivity: _asset(EmberFiles.common.emptyState.path));
 
-final class _EmberSettingsAssets implements SettingsAssets {
-  const _EmberSettingsAssets();
   @override
-  AssetRef get notificationsIllustration => _asset(EmberFiles.settings.notifications.path);
-  @override
-  AssetRef get savedIllustration => _asset(EmberFiles.settings.saved.path);
+  SettingsAssets get settings => SettingsAssets(
+    notificationsIllustration: _asset(EmberFiles.settings.notifications.path),
+    savedIllustration: _asset(EmberFiles.settings.saved.path),
+  );
 }

@@ -17,7 +17,7 @@ extension AppAssetsInventory on AppAssets {
     common.emptyState,
     auth.welcomeIllustration,
     auth.errorIllustration,
-    profile.avatar,
+    common.avatar,
     profile.emptyActivity,
     settings.notificationsIllustration,
     settings.savedIllustration,

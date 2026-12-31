@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 /// A file reference that keeps the physical package owner attached.
 final class AssetRef {
   const AssetRef({required this.path, required this.package});
+
   final String path;
   final String package;
   String get keyName => 'packages/$package/$path';

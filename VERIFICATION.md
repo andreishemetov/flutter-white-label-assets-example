@@ -5,12 +5,13 @@ Verified locally with Flutter 3.41.0 / Dart 3.11.0.
 | Check | Result |
 | --- | --- |
 | `flutter analyze --no-pub` | No issues |
-| Dart formatting check | 32 files, no changes required |
+| Dart formatting check | Source and test formatting checked |
 | Aurora widget tests | 3 passed |
 | Ember widget tests | 3 passed |
+| UI kit widget test | 1 passed: explicitly supplied package reference loaded |
 | Aurora release web build | Passed |
 | Ember release web build | Passed |
-| Release bundle file inspection | 6 own-brand SVGs, 0 other-brand files per app |
+| Release bundle file inspection | Each app: 6 own-brand SVGs, 0 ui_kit images, 0 other-brand files |
 | Source exact-content duplicate scan | 0 duplicate SVG files within either brand |
 | Browser inspection | Both apps opened, signed in, Profile and Settings rendered |
 | Article screenshots | Six real local web screenshots captured |
@@ -32,3 +33,13 @@ detect visually similar images with different encodings.
 
 See `Makefile` and `scripts/check_bundles.py` to reproduce the checks. Re-run them
 when changing assets, dependency declarations, generated accessors, or the SDK.
+
+The avatar integration checks the package owner chosen by each brand, including
+its use in Settings. All references are explicit and constructor arguments are
+required. `ui_kit` and feature packages contain no image files or default/fallback
+implementation. The former UI kit avatar now belongs to `brand_ember`; the
+rendered UI is preserved without adding an extra image to Aurora's bundle.
+
+When migrating an existing checkout, stale Flutter test asset bundles may need
+`flutter clean` in the affected app before rerunning its tests. The final Ember
+checks passed after rebuilding its cached asset bundle.

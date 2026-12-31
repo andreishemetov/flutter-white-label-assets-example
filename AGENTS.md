@@ -9,7 +9,7 @@ in English, using only fictional names and original or user-supplied artwork.
 - Apps select one brand and supply its theme values to `DemoApp`.
 - Features own semantic interfaces (`AuthAssets`, `ProfileAssets`, `SettingsAssets`).
   They import `ui_kit` and `demo_domain`, never a brand or another feature.
-- `ui_kit` owns `AssetRef`, `UiKitAsstes`, and small shared widgets. `demo_domain`
+- `ui_kit` owns `AssetRef`, `UiKitAsstes`, `AvatarWidget`, and shared visual primitives; it owns no image files. `demo_domain`
   owns the repository contract and in-memory mock; preserve the demo's offline flows.
 - `app_shell` is application composition. It owns `AppAssets`, its inventory,
   and `AppAssetsScope`; it may import all three features.
@@ -23,6 +23,9 @@ in English, using only fictional names and original or user-supplied artwork.
 - Never hand-edit `*.gen.dart`; regenerate in the owning brand package.
 - FlutterGen generates file accessors, not feature contracts or brand adapters.
   Those are Dart source maintained by the agent/developer.
+- All `AssetRef` values are explicitly supplied by the app/brand. Contract
+  constructors and `AvatarWidget.asset` require non-null references. Do not add
+  implicit fallbacks, package artwork, or a resolver for optional defaults.
 - Flutter does not remove a declared image based on getter usage. Verify brand
   isolation in built output, and do not infer native download-size savings from web.
 
@@ -66,11 +69,11 @@ Use the existing app tests for flow and asset wiring changes. Run release web
 builds and `make check-bundles` when changing asset declarations or dependencies.
 For documentation-only edits, check links and examples; no Flutter rebuild is needed.
 
-Current tests and `scripts/check_bundles.py` encode this demo's baseline: eight
-semantic roles and six physical SVGs per brand, for Aurora and Ember. When the
-inventory grows, update those expectations to the intended new inventory and
-extend the brand/app list as needed. Preserve meaningful duplicate, file-loading,
-and other-brand exclusion checks rather than deleting assertions to make them pass.
+Current tests and `scripts/check_bundles.py` encode eight semantic image references
+and six physical SVGs per brand. Each bundle contains six own-brand SVGs, no
+UI kit image files, and no other-brand files. When the inventory grows, update
+these expectations and extend the brand/app list as needed. Preserve meaningful
+duplicate, file-loading, and other-brand exclusion checks.
 
 ## Change scope
 

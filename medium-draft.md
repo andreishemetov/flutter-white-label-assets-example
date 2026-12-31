@@ -54,7 +54,7 @@ packages/
   app_shell/
 ```
 
-The applications are small entry points. The features contain the screens and their state. The brand packages contain the artwork and the adapters that satisfy the feature contracts.
+The applications are small entry points. The features contain the screens and their state. The brand packages contain the brand-specific artwork and the adapters that satisfy the feature contracts.
 
 `ui_kit` holds the shared asset reference and a few visual primitives. `demo_domain` supplies the models and an in-memory repository. `app_shell` is the application composition layer: it knows which features make up this example and installs their asset providers.
 
@@ -111,11 +111,10 @@ abstract interface class AuthAssets {
 }
 ```
 
-Profile has its own contract:
+Profile has its own illustration contract (the reusable avatar belongs to the UI kit):
 
 ```dart
 abstract interface class ProfileAssets {
-  AssetRef get avatar;
   AssetRef get emptyActivity;
 }
 ```
@@ -129,6 +128,7 @@ abstract interface class SettingsAssets {
 }
 
 abstract interface class UiKitAsstes {
+  AssetRef get avatar;
   AssetRef get logo;
   AssetRef get emptyState;
 }
@@ -136,7 +136,7 @@ abstract interface class UiKitAsstes {
 
 These are semantic interfaces. They do not expose directory names, generated classes, or a particular brand's naming conventions.
 
-A useful consequence appears when a feature grows. If I add a required getter to `AuthAssets`, concrete implementations that do not supply it fail static analysis. I get a list of brands that need updating.
+When a feature grows, add its semantic getter and required constructor argument together. Dart catches incomplete implementations and brand configurations that omit the new argument. File availability and widget provider ancestry still need runtime checks.
 
 This does not prove that the file exists or that a provider is present above a widget. Those are separate properties, and we will test them separately.
 
@@ -178,7 +178,7 @@ brand_aurora/
       saved.svg
 ```
 
-Ember has the same roles with its own artwork. All illustrations in the example were created for the demo.
+Ember has the same roles, using files in its own brand package. All illustrations in the example were created for the demo.
 
 Each package declares its asset directories and enables package-aware FlutterGen output. For Aurora, the relevant configuration is:
 
@@ -200,46 +200,41 @@ flutter_gen:
     flutter_svg: true
 ```
 
-FlutterGen provides typed access to the files. Our interfaces describe what the features need. A small adapter connects the two:
+FlutterGen provides typed access to the files. Our interfaces describe what the features need. A small brand class connects the two through required constructors:
 
 ```dart
-AssetRef _asset(String path) => AssetRef(
-  path: path,
-  package: AuroraFiles.package,
-);
+AssetRef _asset(String path) => AssetRef(path: path, package: AuroraFiles.package);
 
-final class _AuroraAuthAssets implements AuthAssets {
-  const _AuroraAuthAssets();
-
-  @override
-  AssetRef get welcomeIllustration =>
-      _asset(AuroraFiles.auth.welcome.path);
-
-  @override
-  AssetRef get errorIllustration =>
-      _asset(AuroraFiles.common.emptyState.path);
-}
-```
-
-The brand's public entry point assembles its adapters:
-
-```dart
 final class AuroraAssets implements AppAssets {
   const AuroraAssets();
 
   @override
-  UiKitAsstes get common => const _AuroraUiKitAsstes();
+  UiKitAsstes get common => UiKitAsstes(
+    logo: _asset(AuroraFiles.common.logo.path),
+    emptyState: _asset(AuroraFiles.common.emptyState.path),
+    avatar: _asset(AuroraFiles.profile.avatar.path),
+  );
 
   @override
-  AuthAssets get auth => const _AuroraAuthAssets();
+  AuthAssets get auth => AuthAssets(
+    welcomeIllustration: _asset(AuroraFiles.auth.welcome.path),
+    errorIllustration: _asset(AuroraFiles.common.emptyState.path),
+  );
 
   @override
-  ProfileAssets get profile => const _AuroraProfileAssets();
+  ProfileAssets get profile =>
+      ProfileAssets(emptyActivity: _asset(AuroraFiles.common.emptyState.path));
 
   @override
-  SettingsAssets get settings => const _AuroraSettingsAssets();
+  SettingsAssets get settings => SettingsAssets(
+    notificationsIllustration: _asset(AuroraFiles.settings.notifications.path),
+    savedIllustration: _asset(AuroraFiles.settings.saved.path),
+  );
 }
 ```
+
+Each constructor returns the non-null contract used by the feature. Aurora and
+Ember supply an explicit reference for every image role.
 
 The Ember implementation follows the same contracts and uses `EmberFiles`. The features stay unchanged.
 
@@ -257,7 +252,7 @@ Aurora maps three semantic roles to one file:
 
 The adapters each return a reference to that same package path. There is no `auth/error.svg` copy and no `profile/empty.svg` copy.
 
-Across the four contracts, each brand exposes eight getters backed by six physical SVG files.
+Across the composed contracts, each app exposes eight semantic image references backed by six distinct files in its selected brand package.
 
 This is an ownership convention supported by typed mappings. It is not an automatic deduplication engine. If someone copies the same file under another name, an interface will not discover it. The example includes a byte-hash check for identical files; visually similar images with different bytes would need a separate comparison process.
 
@@ -339,6 +334,53 @@ The full relationship looks like this:
 
 *Feature code depends on contracts. Brand adapters connect those contracts to package-owned files. The application installs one brand above navigation.*
 
+## Keep reusable widgets independent of image files
+
+Profile and Settings both display an avatar. The widget lives in `ui_kit`, while
+each brand owns the image. A single `AssetRef` is enough; an additional one-image
+contract would add an unnecessary layer.
+
+```dart
+class AvatarWidget extends StatelessWidget {
+  const AvatarWidget({
+    required this.asset,
+    this.size = 48,
+    this.semanticLabel = 'Profile avatar',
+    super.key,
+  }) : assert(size > 0);
+
+  final AssetRef asset;
+  final double size;
+  final String semanticLabel;
+
+  @override
+  Widget build(BuildContext context) => ClipOval(
+    child: asset.svg(width: size, height: size, semanticLabel: semanticLabel),
+  );
+}
+```
+
+`UiKitAsstes` exposes `AssetRef get avatar`. Each brand supplies that reference
+alongside its logo and empty state. Both features use the same call:
+
+```dart
+AvatarWidget(asset: context.read<UiKitAsstes>().avatar, size: 108)
+```
+
+![Aurora supplies its brand-owned avatar to the shared widget.](article/images/aurora-profile.jpg)
+
+![Ember supplies its own package-owned avatar to the same widget.](article/images/ember-profile.jpg)
+
+The UI kit ships no image files and has no implicit fallback. A host app using
+it separately supplies its own references too. Contract constructors require
+non-null values, so omitted configuration is caught by the compiler. Actual file
+paths and provider placement are verified by the tests.
+
+Keeping artwork in the selected brand package also gives the bundle a clear
+owner. There is no unused UI kit avatar included when an application chooses a
+different image. This is explicit dependency and file ownership, not per-image
+tree shaking.
+
 ## Make the example behave like an app
 
 I did not want the repository to stop at three static screens.
@@ -351,7 +393,7 @@ Both apps use the same repository contract and mock implementation. State is man
 
 The mock retains edits until the app restarts. It does not represent secure authentication, persistent storage, or a backend integration. Keeping those concerns small makes the asset boundary easier to inspect.
 
-![Ember supplies a different visual identity to the same settings feature.](article/images/ember-settings.png)
+![Ember supplies a different visual identity to the same settings feature.](article/images/ember-settings.jpg)
 
 ## Check the bundle, not just the Dart imports
 
@@ -368,7 +410,7 @@ make build-web
 make check-bundles
 ```
 
-The script verifies six matching SVG files for the selected brand, no asset directory for the other brand, and no identical file copies within the source brand. It compares bundled bytes with the originals as well.
+The script verifies six files for the selected brand, no UI kit image files, and no files from the other brand. It also checks that the other brand is absent, source files contain no identical copies, and bundled bytes match the originals.
 
 That gives us a concrete, limited claim about these web builds. It is not an Android download-size benchmark, and it does not replace checking Android or iOS artifacts with the SDK and build configuration you ship.
 
@@ -376,7 +418,7 @@ That gives us a concrete, limited claim about these web builds. It is not an And
 
 The tests answer different questions:
 
-1. Do all eight semantic references resolve to real bundled files, with six distinct physical keys?
+1. Do all eight semantic references resolve to real files, with six distinct physical keys and the correct package owner for the avatar?
 2. Can each application complete sign-in, profile editing, preference saving, and sign-out with its provider configuration?
 3. Does the release web output contain only the selected brand's artwork?
 
@@ -392,7 +434,7 @@ A third brand needs its own package, its files, and implementations of the exist
 
 The authentication, profile, and settings implementations do not change.
 
-A new feature requirement is a different kind of change. Adding a required getter means updating every implementing brand. That maintenance is intentional: the feature is asking each application to make a visual decision.
+A new feature requirement is a different kind of change. Add its getter and required constructor argument together, then supply the mapping in every brand and update the app inventory. The compiler catches missing interface implementations and constructor arguments.
 
 For a single small app, this structure may be more machinery than the asset set needs. It becomes useful when features are shared across products and asset ownership is starting to spread across package boundaries.
 

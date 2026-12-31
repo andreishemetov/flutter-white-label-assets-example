@@ -63,3 +63,16 @@ welcome role to `AuroraFiles.auth.welcome.path`; its error role intentionally re
 
 Report the public contract and changed wiring, missing brand decisions, and the
 checks performed. Do not create physical assets merely to populate an interface.
+
+## Required references and reusable widgets
+
+All semantic getters return non-null `AssetRef` values. Keep their constructors'
+arguments required. New roles require a getter, required constructor argument,
+concrete field, app inventory entry, and an explicit mapping in every brand.
+Missing mappings must be reported or completed within the requested scope;
+never hide them with an implicit fallback.
+
+`UiKitAsstes.avatar` is an ordinary `AssetRef`, and `AvatarWidget(asset: ...)`
+requires it. Both brands own their avatar file; `ui_kit` and feature packages
+ship no images or generated image accessors. Do not add default-asset classes,
+fallback resolvers, or copies of brand files to those packages.

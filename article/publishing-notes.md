@@ -11,8 +11,8 @@ Companion repository: [flutter-white-label-assets-example](https://github.com/an
 The draft includes this public URL near the beginning and in the run instructions.
 
 Medium does not render Mermaid directly. Upload `images/architecture.svg` if supported,
-or use `images/architecture.png`. Six actual browser screenshots are included: `aurora-auth.png`, `aurora-profile.png`,
-`aurora-settings.png`, and the corresponding three `ember-*.png` files. The draft
+or use `images/architecture.png`. Six actual browser screenshots are included: `aurora-auth.png`, `aurora-profile.jpg`,
+`aurora-settings.jpg`, and the corresponding three Ember files (auth PNG, profile/settings JPG). The draft
 uses two of them. Keep the diagram caption in the article.
 
 Recheck package versions and the bundle-isolation result with your publication SDK.

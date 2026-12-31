@@ -88,7 +88,8 @@ assets/settings/notifications.svg
 assets/settings/saved.svg
 ```
 
-Eight semantic getters map to these six files. `common.emptyState`,
+Eight semantic image references resolve to six distinct files per app, all owned
+by the selected brand. `common.emptyState`,
 `auth.errorIllustration`, and `profile.emptyActivity` return the same physical
 package path. Contracts describe usage; files describe storage.
 
@@ -106,6 +107,33 @@ Flutter does **not** remove a declared image just because a getter is unused.
 A selected dependency's declared assets are bundled. Keep each app dependent on
 its own brand and inspect output with the SDK you ship. The bundle check verifies
 this property for the two web builds; it is not an APK size benchmark.
+
+## Reusable widgets use explicit assets
+
+`ui_kit` contains widgets and contracts, with no bundled image files or generated
+asset accessors. `AvatarWidget` requires an ordinary `AssetRef`:
+
+```dart
+AvatarWidget(asset: context.read<UiKitAsstes>().avatar, size: 108)
+```
+
+Both Profile and Settings use this widget. Aurora and Ember each supply their own
+`assets/profile/avatar.svg` through `UiKitAsstes.avatar`. Even when using `ui_kit`
+on its own, the host application supplies the required reference.
+
+All contract constructors require explicit, non-null references:
+
+```dart
+AuthAssets(
+  welcomeIllustration: brandWelcome,
+  errorIllustration: brandError,
+)
+```
+
+There is no fallback resolver or package-owned default. Missing constructor
+arguments are compile-time errors. File availability and Provider ancestry are
+still verified at runtime. Reusing the same reference for several semantic roles
+shares one physical file without copying it.
 
 ## Verify
 
@@ -130,10 +158,11 @@ See [the verification record](VERIFICATION.md) for the actual checks and their l
 4. Add an app entry point with its theme seed and only that brand dependency.
 5. Verify the app flow and inspect its built asset bundle.
 
-No existing feature implementation needs to change. New required interface
-members do require every implementing brand to be updated. Dart catches missing
-implementations; missing provider ancestry or missing asset files still requires
-runtime tests.
+No existing feature implementation needs to change to add a brand. New semantic
+roles require updating their interface, required constructor arguments, and inventory.
+Every brand must supply a reference. Dart catches incomplete custom implementations
+and omitted constructor arguments; Provider ancestry and file availability require
+runtime checks.
 
 All names, data, and artwork in this repository are fictional.
 

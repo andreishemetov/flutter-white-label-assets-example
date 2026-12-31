@@ -11,7 +11,7 @@ AssetRef _asset(String path) => AssetRef(path: path, package: AuroraFiles.packag
 final class AuroraAssets implements AppAssets {
   const AuroraAssets();
   @override
-  CommonAssets get common => const _AuroraCommonAssets();
+  UiKitAsstes get common => const _AuroraUiKitAsstes();
   @override
   AuthAssets get auth => const _AuroraAuthAssets();
   @override
@@ -20,8 +20,8 @@ final class AuroraAssets implements AppAssets {
   SettingsAssets get settings => const _AuroraSettingsAssets();
 }
 
-final class _AuroraCommonAssets implements CommonAssets {
-  const _AuroraCommonAssets();
+final class _AuroraUiKitAsstes implements UiKitAsstes {
+  const _AuroraUiKitAsstes();
   @override
   AssetRef get logo => _asset(AuroraFiles.common.logo.path);
   @override

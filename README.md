@@ -55,7 +55,7 @@ packages/
     feature_auth/            # AuthAssets + sign-in flow
     feature_profile/         # ProfileAssets + editable profile
     feature_settings/        # SettingsAssets + preferences and sign-out
-  ui_kit/                    # AssetRef, CommonAssets, small shared widgets
+  ui_kit/                    # AssetRef, UiKitAsstes, small shared widgets
   demo_domain/               # Models, repository contract, in-memory mock
   app_shell/                 # Application composition; AppAssets + provider scope
 medium-draft.md              # English article draft
@@ -136,3 +136,12 @@ implementations; missing provider ancestry or missing asset files still requires
 runtime tests.
 
 All names, data, and artwork in this repository are fictional.
+
+
+## Coding agents
+
+The repository includes English project instructions and three asset workflows
+for Codex, Claude Code, and Cursor: defining feature contracts, creating a brand,
+and adding an image. See [agent workflows and examples](docs/agent-workflows.md).
+The shared project guide is [AGENTS.md](AGENTS.md); Claude also has a
+[CLAUDE.md](CLAUDE.md) entry point.

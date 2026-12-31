@@ -125,7 +125,7 @@ class _AppFrame extends StatelessWidget {
       titleSpacing: 24,
       title: Row(
         children: [
-          context.read<CommonAssets>().logo.svg(width: 38, height: 38),
+          context.read<UiKitAsstes>().logo.svg(width: 38, height: 38),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

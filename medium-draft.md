@@ -128,7 +128,7 @@ abstract interface class SettingsAssets {
   AssetRef get savedIllustration;
 }
 
-abstract interface class CommonAssets {
+abstract interface class UiKitAsstes {
   AssetRef get logo;
   AssetRef get emptyState;
 }
@@ -146,7 +146,7 @@ The application needs all four contracts:
 
 ```dart
 abstract interface class AppAssets {
-  CommonAssets get common;
+  UiKitAsstes get common;
   AuthAssets get auth;
   ProfileAssets get profile;
   SettingsAssets get settings;
@@ -228,7 +228,7 @@ final class AuroraAssets implements AppAssets {
   const AuroraAssets();
 
   @override
-  CommonAssets get common => const _AuroraCommonAssets();
+  UiKitAsstes get common => const _AuroraUiKitAsstes();
 
   @override
   AuthAssets get auth => const _AuroraAuthAssets();
@@ -281,7 +281,7 @@ class AppAssetsScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MultiProvider(
     providers: [
-      Provider<CommonAssets>.value(value: assets.common),
+      Provider<UiKitAsstes>.value(value: assets.common),
       Provider<AuthAssets>.value(value: assets.auth),
       Provider<ProfileAssets>.value(value: assets.profile),
       Provider<SettingsAssets>.value(value: assets.settings),

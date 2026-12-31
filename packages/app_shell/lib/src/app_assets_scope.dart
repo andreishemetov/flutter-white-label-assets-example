@@ -14,7 +14,7 @@ class AppAssetsScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MultiProvider(
     providers: [
-      Provider<CommonAssets>.value(value: assets.common),
+      Provider<UiKitAsstes>.value(value: assets.common),
       Provider<AuthAssets>.value(value: assets.auth),
       Provider<ProfileAssets>.value(value: assets.profile),
       Provider<SettingsAssets>.value(value: assets.settings),

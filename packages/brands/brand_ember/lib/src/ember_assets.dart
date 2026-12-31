@@ -11,7 +11,7 @@ AssetRef _asset(String path) => AssetRef(path: path, package: EmberFiles.package
 final class EmberAssets implements AppAssets {
   const EmberAssets();
   @override
-  CommonAssets get common => const _EmberCommonAssets();
+  UiKitAsstes get common => const _EmberUiKitAsstes();
   @override
   AuthAssets get auth => const _EmberAuthAssets();
   @override
@@ -20,8 +20,8 @@ final class EmberAssets implements AppAssets {
   SettingsAssets get settings => const _EmberSettingsAssets();
 }
 
-final class _EmberCommonAssets implements CommonAssets {
-  const _EmberCommonAssets();
+final class _EmberUiKitAsstes implements UiKitAsstes {
+  const _EmberUiKitAsstes();
   @override
   AssetRef get logo => _asset(EmberFiles.common.logo.path);
   @override

@@ -1,6 +1,6 @@
 import 'asset_ref.dart';
 
-abstract interface class CommonAssets {
+abstract interface class UiKitAsstes {
   AssetRef get logo;
   AssetRef get emptyState;
 }

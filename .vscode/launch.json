@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Aurora (Debug)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/aurora_app",
+      "program": "${workspaceFolder}/apps/aurora_app/lib/main.dart",
+      "flutterMode": "debug"
+    },
+    {
+      "name": "Ember (Debug)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/ember_app",
+      "program": "${workspaceFolder}/apps/ember_app/lib/main.dart",
+      "flutterMode": "debug"
+    }
+  ]
+}

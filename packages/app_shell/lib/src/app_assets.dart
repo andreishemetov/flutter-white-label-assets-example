@@ -5,7 +5,7 @@ import 'package:ui_kit/ui_kit.dart';
 
 /// Application composition, not a feature-to-feature dependency.
 abstract interface class AppAssets {
-  CommonAssets get common;
+  UiKitAsstes get common;
   AuthAssets get auth;
   ProfileAssets get profile;
   SettingsAssets get settings;

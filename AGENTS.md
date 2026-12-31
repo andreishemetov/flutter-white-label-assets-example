@@ -1,20 +1,29 @@
 # Agent guide — Flutter white-label assets example
 
-This standalone public example contains two fictional brands (Aurora and Ember)
-and three shared features. Keep instructions, comments, examples, and documentation
+This public example contains two fictional brands (Aurora and Ember), three shared
+features, and unbranded `apps/ui_kit_demo` and `apps/auth_demo` applications. Keep instructions, comments, examples, and documentation
 in English, using only fictional names and original or user-supplied artwork.
 
 ## Architecture
 
-- Apps select one brand and supply its theme values to `DemoApp`.
+- Branded apps select one brand and supply its theme values to `DemoApp`.
+- `ui_kit_demo` depends only on Flutter and `ui_kit`. It supplies its own three
+  images and uses shared widgets directly, without feature, app-shell, domain,
+  brand, or Provider dependencies. Keep this independence intact.
+- `auth_demo` hosts `feature_auth` with `demo_domain`, `ui_kit`, and Provider.
+  It provides `AuthAssets` and `UiKitAsstes` above MaterialApp, supplies three
+  local images, and handles success/sign-out itself. Do not
+  add app-shell, brand, profile-feature, or settings-feature dependencies to it.
 - Features own semantic interfaces (`AuthAssets`, `ProfileAssets`, `SettingsAssets`).
   They import `ui_kit` and `demo_domain`, never a brand or another feature.
 - `ui_kit` owns `AssetRef`, `UiKitAsstes`, `AvatarWidget`, and shared visual primitives; it owns no image files. `demo_domain`
   owns the repository contract and in-memory mock; preserve the demo's offline flows.
 - `app_shell` is application composition. It owns `AppAssets`, its inventory,
   and `AppAssetsScope`; it may import all three features.
-- Brand packages own files and implement the contracts using their own FlutterGen
-  accessors. Keep a file's package identity in `AssetRef`.
+- Brand packages own branded images; the standalone app owns its local images.
+  Brand packages implement the contracts using their own FlutterGen
+  accessors. Keep a package file's owner in `AssetRef`; omit `package` only for
+  assets declared by the host application.
 - `AppAssetsScope` installs typed providers above `MaterialApp` / navigation.
   Features read their contracts through Provider. Do not introduce a service locator
   or move asset injection into feature constructors without a requested redesign.
@@ -71,7 +80,9 @@ For documentation-only edits, check links and examples; no Flutter rebuild is ne
 
 Current tests and `scripts/check_bundles.py` encode eight semantic image references
 and six physical SVGs per brand. Each bundle contains six own-brand SVGs, no
-UI kit image files, and no other-brand files. When the inventory grows, update
+UI kit image files, and no other-brand files. The standalone app bundles three
+application-owned SVGs and no brand images; auth_demo bundles three host-owned SVGs
+and only the authentication feature. When the inventory grows, update
 these expectations and extend the brand/app list as needed. Preserve meaningful
 duplicate, file-loading, and other-brand exclusion checks.
 

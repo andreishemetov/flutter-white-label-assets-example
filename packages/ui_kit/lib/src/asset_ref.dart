@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// A file reference that keeps the physical package owner attached.
+/// A bundle reference: package-owned when supplied, application-local otherwise.
 final class AssetRef {
-  const AssetRef({required this.path, required this.package});
+  const AssetRef({required this.path, this.package});
 
   final String path;
-  final String package;
-  String get keyName => 'packages/$package/$path';
+
+  /// Null refers to the host application's asset bundle.
+  final String? package;
+  String get keyName => package == null ? path : 'packages/$package/$path';
 
   Widget svg({double? width, double? height, BoxFit fit = BoxFit.contain, String? semanticLabel}) =>
       SvgPicture.asset(

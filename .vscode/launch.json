@@ -16,6 +16,22 @@
       "cwd": "${workspaceFolder}/apps/ember_app",
       "program": "${workspaceFolder}/apps/ember_app/lib/main.dart",
       "flutterMode": "debug"
+    },
+    {
+      "name": "UI Kit Demo (Debug)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/ui_kit_demo",
+      "program": "${workspaceFolder}/apps/ui_kit_demo/lib/main.dart",
+      "flutterMode": "debug"
+    },
+    {
+      "name": "Auth Demo (Debug)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "${workspaceFolder}/apps/auth_demo",
+      "program": "${workspaceFolder}/apps/auth_demo/lib/main.dart",
+      "flutterMode": "debug"
     }
   ]
 }

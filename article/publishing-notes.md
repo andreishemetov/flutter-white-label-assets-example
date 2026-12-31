@@ -21,3 +21,6 @@ removes individual unused images from a selected dependency.
 
 Choose a license before publishing the companion repository. No license or rights
 transfer has been selected on your behalf.
+
+The standalone application screenshot is `images/ui-kit-demo.jpg`, included in the
+article section about using the UI kit without a brand.

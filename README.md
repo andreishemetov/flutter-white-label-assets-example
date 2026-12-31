@@ -4,7 +4,9 @@ Two fictional brands. Three shared features. One set of feature implementations.
 
 Aurora and Ember are separate Flutter applications with original SVG artwork,
 independent brand packages, and mocked authentication, profile, and settings flows.
-The example accompanies [the article draft](medium-draft.md).
+The example accompanies [the article draft](medium-draft.md). A third, unbranded
+`ui_kit_demo` application demonstrates using only Flutter and `ui_kit`.
+`auth_demo` demonstrates hosting `feature_auth` independently.
 
 ## Requirements
 
@@ -47,6 +49,8 @@ not production authentication; there is no backend, persisted session, or networ
 apps/
   aurora_app/                 # Aurora entry point; depends on brand_aurora
   ember_app/                  # Ember entry point; depends on brand_ember
+  ui_kit_demo/                # Standalone UI kit; three application-owned SVGs
+  auth_demo/                  # Standalone authentication; three app-owned SVGs
 packages/
   brands/
     brand_aurora/             # Concrete adapters + original files + FlutterGen
@@ -134,6 +138,84 @@ There is no fallback resolver or package-owned default. Missing constructor
 arguments are compile-time errors. File availability and Provider ancestry are
 still verified at runtime. Reusing the same reference for several semantic roles
 shares one physical file without copying it.
+
+## Standalone UI kit app (no brand package)
+
+```sh
+make run-ui-kit-demo
+```
+
+Or choose **UI Kit Demo (Debug)** in VS Code/Cursor. Its only runtime dependencies
+are the Flutter SDK and the local `ui_kit` package; there is no app shell, feature,
+domain, brand, or Provider dependency in the application.
+
+The app owns three original SVGs in `apps/ui_kit_demo/assets/` and configures the
+UI kit directly:
+
+```dart
+const uiKitDemoAssets = UiKitAsstes(
+  avatar: AssetRef(path: 'assets/avatar.svg'),
+  logo: AssetRef(path: 'assets/logo.svg'),
+  emptyState: AssetRef(path: 'assets/empty_state.svg'),
+);
+```
+
+Omitting `package` in `AssetRef` selects the host application's asset bundle.
+For brand-package images, continue supplying the actual package name. There are
+no implicit defaults in either case. The demo displays the shared avatar, cards,
+and headings, with a working details dialog and dark appearance switch.
+
+`make test`, `make build-web`, and `make check-bundles` include the standalone app.
+Its checks verify local-image loading, component interactions, small-phone layout,
+and a bundle with three own SVGs and no brand-package artwork.
+
+## Standalone authentication app
+
+```sh
+make run-auth-demo
+```
+
+Or choose **Auth Demo (Debug)**. This host uses the real `feature_auth` screen and
+Bloc, the existing in-memory `MockAccountRepository`, `ui_kit`, and Provider.
+It has no brand, app-shell, profile-feature, or settings-feature dependency.
+
+The host owns three original SVGs: two for authentication and one for the shared avatar.
+It supplies the existing auth contract:
+
+```dart
+const authDemoAssets = AuthAssets(
+  welcomeIllustration: AssetRef(path: 'assets/welcome.svg'),
+  errorIllustration: AssetRef(path: 'assets/error.svg'),
+);
+```
+
+The host registers both contracts in a `MultiProvider` above `MaterialApp`:
+
+```dart
+Provider<AuthAssets>.value(value: authDemoAssets),
+Provider<UiKitAsstes>.value(value: authDemoUiKitAssets),
+```
+
+The signed-in page reads the avatar from that provider:
+
+```dart
+AvatarWidget(asset: context.read<UiKitAsstes>().avatar, size: 108)
+```
+
+`authDemoUiKitAssets` supplies the local avatar and explicitly reuses the welcome
+and error image references for its logo/empty-state slots. Both contracts share
+three physical SVGs; no extra image files or constructor forwarding are needed.
+
+`AuthPage` receives
+the repository and a callback; the host handles the signed-in result by showing a
+small account summary. Sign out returns to the form. Invalid credentials display
+the application's error illustration. Use `avery@example.com` / `demo1234`, or
+**Fill demo account**. Everything is mocked and resets when the app restarts.
+
+`AuthPage.description` is optional, allowing this one-flow host to explain its
+scope without changing the existing text in the two branded applications.
+The normal test/build/bundle commands include this app and check its actual
+runtime dependency graph and three own image files.
 
 ## Verify
 

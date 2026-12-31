@@ -7,19 +7,26 @@ import 'auth_assets.dart';
 import 'auth_bloc.dart';
 
 class AuthPage extends StatelessWidget {
-  const AuthPage({required this.repository, required this.onSignedIn, super.key});
+  const AuthPage({
+    required this.repository,
+    required this.onSignedIn,
+    this.description = 'Use the fictional demo account to explore all three flows.',
+    super.key,
+  });
   final AccountRepository repository;
   final ValueChanged<DemoProfile> onSignedIn;
+  final String description;
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => AuthBloc(repository),
-    child: _SignInForm(onSignedIn: onSignedIn),
+    child: _SignInForm(onSignedIn: onSignedIn, description: description),
   );
 }
 
 class _SignInForm extends StatefulWidget {
-  const _SignInForm({required this.onSignedIn});
+  const _SignInForm({required this.onSignedIn, required this.description});
   final ValueChanged<DemoProfile> onSignedIn;
+  final String description;
   @override
   State<_SignInForm> createState() => _SignInFormState();
 }
@@ -97,7 +104,7 @@ class _SignInFormState extends State<_SignInForm> {
                             ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 8),
-                          const Text('Use the fictional demo account to explore all three flows.'),
+                          Text(widget.description),
                           const SizedBox(height: 20),
                           TextFormField(
                             key: const ValueKey('auth-email'),

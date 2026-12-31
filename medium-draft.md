@@ -41,6 +41,8 @@ Here is the part of the repository that matters for asset ownership:
 apps/
   aurora_app/
   ember_app/
+  ui_kit_demo/       # Standalone app without a brand or feature dependency
+  auth_demo/         # Standalone host for the authentication feature
 packages/
   brands/
     brand_aurora/
@@ -70,12 +72,12 @@ I use a small value object:
 
 ```dart
 final class AssetRef {
-  const AssetRef({required this.path, required this.package});
+  const AssetRef({required this.path, this.package});
 
   final String path;
-  final String package;
+  final String? package;
 
-  String get keyName => 'packages/$package/$path';
+  String get keyName => package == null ? path : 'packages/$package/$path';
 
   Widget svg({
     double? width,
@@ -380,6 +382,84 @@ Keeping artwork in the selected brand package also gives the bundle a clear
 owner. There is no unused UI kit avatar included when an application chooses a
 different image. This is explicit dependency and file ownership, not per-image
 tree shaking.
+
+## Use the UI kit without a brand
+
+The repository also includes `ui_kit_demo`, a plain application whose only runtime
+dependencies are Flutter and `ui_kit`. It does not import either brand, any feature,
+the shared app shell, or the mocked domain package.
+
+It owns three original SVGs in its application asset directory and supplies an
+ordinary configuration:
+
+```dart
+const uiKitDemoAssets = UiKitAsstes(
+  avatar: AssetRef(path: 'assets/avatar.svg'),
+  logo: AssetRef(path: 'assets/logo.svg'),
+  emptyState: AssetRef(path: 'assets/empty_state.svg'),
+);
+```
+
+An omitted `package` refers to the application's root bundle. Package-owned files
+still use an explicit package name. The same `AvatarWidget`, `SectionCard`, and
+`FeatureHeading` work in both cases. A details dialog and theme switch make this
+a small interactive example rather than a static asset inventory.
+
+![A plain application uses the UI kit with its own local images.](article/images/ui-kit-demo.jpg)
+
+Run it with `make run-ui-kit-demo` or its debug configuration. Its tests and release
+bundle check verify three application images and no brand artwork. No fallback
+or default-image package is needed: the host supplies every required reference.
+
+## Run authentication on its own
+
+A feature package should not require the branded application shell either. The
+`auth_demo` app hosts the existing `AuthPage` and its Bloc directly. Its runtime
+workspace dependencies are `feature_auth`, `ui_kit`, and `demo_domain`, plus Flutter
+and the Provider library. There is no brand, app shell, profile feature, or settings
+feature in its runtime dependency graph.
+
+The app declares two local auth illustrations and a local avatar image, and provides
+the regular auth contract:
+
+```dart
+const authDemoAssets = AuthAssets(
+  welcomeIllustration: AssetRef(path: 'assets/welcome.svg'),
+  errorIllustration: AssetRef(path: 'assets/error.svg'),
+);
+```
+
+The successful result also displays the shared `AvatarWidget`. The host registers
+both contracts above `MaterialApp`:
+
+```dart
+MultiProvider(
+  providers: [
+    Provider<AuthAssets>.value(value: authDemoAssets),
+    Provider<UiKitAsstes>.value(value: authDemoUiKitAssets),
+  ],
+  child: MaterialApp(/* host screens */),
+)
+```
+
+The signed-in page reads `context.read<UiKitAsstes>().avatar` and supplies that
+reference to `AvatarWidget`. It does not forward the avatar through its constructor.
+The UI kit configuration reuses the welcome/error files for its logo/empty-state
+slots, so the two providers share three host-owned SVGs without copies or defaults.
+
+`AuthPage` still receives an `AccountRepository` and an `onSignedIn` callback.
+The standalone host shows the returned mock account and handles sign-out itself;
+it does not pull in the profile feature just to display a successful result.
+
+Incorrect credentials show the host's error illustration. Correct credentials
+complete the same mocked sign-in flow used by the branded applications. The
+optional `AuthPage.description` gives a one-flow host appropriate explanatory text
+without changing the original branded screens.
+
+Run `make run-auth-demo` or **Auth Demo (Debug)**. Tests cover local image loading,
+invalid credentials, successful sign-in, sign-out, and a small-phone layout. The
+release bundle check verifies three host-owned SVGs and no brand artwork, while a
+runtime graph check excludes the unrelated application packages.
 
 ## Make the example behave like an app
 

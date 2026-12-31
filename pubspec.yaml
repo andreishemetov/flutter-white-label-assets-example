@@ -5,6 +5,8 @@ environment:
 workspace:
   - apps/aurora_app
   - apps/ember_app
+  - apps/ui_kit_demo
+  - apps/auth_demo
   - packages/ui_kit
   - packages/demo_domain
   - packages/app_shell

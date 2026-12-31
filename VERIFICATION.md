@@ -17,7 +17,7 @@ Verified locally with Flutter 3.41.0 / Dart 3.11.0.
 | Standalone auth demo release web build | Passed |
 | Auth demo runtime workspace dependencies | feature_auth, ui_kit, demo_domain only |
 | Auth demo release bundle | 3 app-owned SVGs, no brand/package images |
-| Standalone runtime workspace dependencies | ui_kit only; no brands/features/app shell/domain |
+| Standalone runtime workspace dependencies | ui_kit only; no brands/features/domain |
 | Standalone release bundle | 3 app-owned SVGs, no package/brand images |
 | Release bundle file inspection | Each app: 6 own-brand SVGs, 0 ui_kit images, 0 other-brand files |
 | Source exact-content duplicate scan | 0 duplicate SVG files within either brand |
@@ -59,3 +59,8 @@ All thirteen current tests pass. Android/iOS builds were not run for the standal
 Auth demo now registers both AuthAssets and UiKitAsstes in MultiProvider above
 MaterialApp. Its signed-in page reads the avatar from UiKitAsstes; the integration
 test verifies that the page receives the provided configuration and reference.
+
+Application composition, session Blocs, and Provider registration now live in each
+branded app. Brand facades expose their own inventories and depend only on feature
+and UI kit contracts. Code generation, analysis, all 13 tests, four release web
+builds, and runtime/bundle isolation checks passed after this migration.

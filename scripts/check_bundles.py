@@ -77,3 +77,15 @@ workspace_runtime = visited.intersection(graph["roots"])
 assert workspace_runtime == {"auth_demo", "feature_auth", "ui_kit", "demo_domain"}, workspace_runtime
 print("auth_demo: 3 application-owned SVGs, 0 brand images")
 print("auth_demo runtime workspace dependencies: feature_auth, ui_kit, demo_domain only")
+
+for brand in ["aurora", "ember"]:
+    visited, pending = set(), [f"{brand}_app"]
+    while pending:
+        name = pending.pop()
+        if name not in visited:
+            visited.add(name)
+            pending.extend(nodes[name]["dependencies"])
+    expected = {f"{brand}_app", f"brand_{brand}", "ui_kit", "demo_domain",
+                "feature_auth", "feature_profile", "feature_settings"}
+    assert visited.intersection(graph["roots"]) == expected
+    print(f"{brand}: application-local composition; only its own brand and selected feature packages")

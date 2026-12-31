@@ -10,7 +10,7 @@
 <polygon points="360,356 354.24689353674955,345.4690092573155 365.75310646325045,345.4690092573155" fill="#167D8D" />
 <rect x="80" y="356" width="560" height="150" rx="22" fill="#E6F3F0" stroke="#167D8D" stroke-width="2" />
 <text x="108" y="399.5" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#167D8D">brand_aurora</text>
-<text x="108" y="438.9" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#24334A">AppAssets + semantic adapters</text>
+<text x="108" y="438.9" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#24334A">Brand-owned typed configurations</text>
 <text x="108" y="475.1" font-family="Arial,sans-serif" font-size="19" font-weight="400" fill="#24334A">Owns 6 SVGs + package-aware accessors</text>
 <rect x="800" y="220" width="560" height="94" rx="22" fill="white" stroke="#D8E0EA" stroke-width="2" />
 <text x="828" y="261.5" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#AE4B35">Ember app</text>
@@ -19,14 +19,14 @@
 <polygon points="1080,356 1074.2468935367497,345.4690092573155 1085.7531064632503,345.4690092573155" fill="#AE4B35" />
 <rect x="800" y="356" width="560" height="150" rx="22" fill="#F9ECE2" stroke="#AE4B35" stroke-width="2" />
 <text x="828" y="399.5" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#AE4B35">brand_ember</text>
-<text x="828" y="438.9" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#24334A">AppAssets + semantic adapters</text>
+<text x="828" y="438.9" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#24334A">Brand-owned typed configurations</text>
 <text x="828" y="475.1" font-family="Arial,sans-serif" font-size="19" font-weight="400" fill="#24334A">Owns 6 SVGs + package-aware accessors</text>
 <polyline points="360,506 360,553 600,553 600,594" fill="none" stroke="#167D8D" stroke-width="3" />
 <polygon points="600,594 594.2468935367496,583.4690092573155 605.7531064632504,583.4690092573155" fill="#167D8D" />
 <polyline points="1080,506 1080,553 840,553 840,594" fill="none" stroke="#AE4B35" stroke-width="3" />
 <polygon points="840,594 834.2468935367496,583.4690092573155 845.7531064632504,583.4690092573155" fill="#AE4B35" />
 <rect x="400" y="594" width="640" height="118" rx="22" fill="#26374F" stroke="#26374F" stroke-width="2" />
-<text x="607.5" y="638.3" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="white">AppAssetsScope</text>
+<text x="720" text-anchor="middle" y="638.3" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="white">App-local MultiProvider</text>
 <text x="509.0" y="674.9" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#D6E4F6">MultiProvider above MaterialApp / Navigator</text>
 <polyline points="720,712 720,756 270,756 270,800" fill="none" stroke="#8391A6" stroke-width="3" />
 <polygon points="270,800 264.24689353674955,789.4690092573155 275.75310646325045,789.4690092573155" fill="#8391A6" />

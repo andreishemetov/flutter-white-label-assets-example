@@ -1,6 +1,6 @@
 # White-Label Assets in Flutter: Shared Features, Different Brands
 
-*A practical workspace with two apps, three features, and typed asset contracts.*
+*Two brands, three reusable features, and two standalone demos with typed asset contracts.*
 
 [Companion repository on GitHub](https://github.com/andreishemetov/flutter-white-label-assets-example)
 
@@ -14,7 +14,7 @@ The screens are reusable, but their visual dependencies are not.
 
 I wanted a small boundary that would let a feature say, “I need a welcome illustration,” while leaving the application to decide what that illustration should be. I also wanted the files to have a clear owner, so reusing an image would not mean copying it into another folder.
 
-This article builds that boundary in a runnable example: two fictional brands, Aurora and Ember, sharing authentication, profile, and settings.
+This article builds that boundary in a runnable example: two fictional brands, Aurora and Ember, sharing authentication, profile, and settings. The same packages can also be hosted without either brand; two small standalone demos make that independence visible.
 
 ![Aurora uses the shared authentication screen with its own artwork and color palette.](article/images/aurora-auth.png)
 
@@ -22,10 +22,11 @@ This article builds that boundary in a runnable example: two fictional brands, A
 
 Before choosing an abstraction, I wrote down the behavior I wanted:
 
-- A feature should work with either brand without importing a brand package.
+- A feature should work with either brand or on its own, without importing a brand package.
+- A standalone host should configure only the asset contracts its selected UI needs.
 - Each brand should own its files and their generated accessors.
 - Two feature requirements should be able to point to one physical file.
-- An application should depend on its selected brand.
+- A branded application should depend only on its selected brand; an unbranded host may own its files.
 - Missing contract implementations should be visible during development.
 - The example should contain real UI flows, so the wiring can be tested.
 
@@ -53,14 +54,13 @@ packages/
     feature_settings/
   ui_kit/
   demo_domain/
-  app_shell/
 ```
 
 The applications are small entry points. The features contain the screens and their state. The brand packages contain the brand-specific artwork and the adapters that satisfy the feature contracts.
 
-`ui_kit` holds the shared asset reference and a few visual primitives. `demo_domain` supplies the models and an in-memory repository. `app_shell` is the application composition layer: it knows which features make up this example and installs their asset providers.
+`ui_kit` holds the shared asset reference and visual primitives. `demo_domain` supplies the models and an in-memory repository. Each application owns its root widget, session state, navigation, and Provider wiring.
 
-That last responsibility matters. A package that composes several features belongs at the application boundary. It should not become a low-level shared library that every feature imports.
+There is no shared application-composition package. Brand packages only supply image references and typed configurations; feature packages contain the reusable flows.
 
 The repository uses a Dart pub workspace, so dependency resolution and the lockfile are shared. Its packages still have explicit dependencies. Neither feature code nor its public asset contracts need to know that Aurora or Ember exists.
 
@@ -104,16 +104,32 @@ I kept this type deliberately small. A production application might need separat
 
 ## Let features describe what they need
 
-Authentication declares two roles:
+Authentication declares two roles and offers a ready-to-use immutable configuration:
 
 ```dart
+import 'package:ui_kit/ui_kit.dart';
+
 abstract interface class AuthAssets {
+  const factory AuthAssets({
+    required AssetRef welcomeIllustration,
+    required AssetRef errorIllustration,
+  }) = _AuthAssets;
+
   AssetRef get welcomeIllustration;
   AssetRef get errorIllustration;
 }
+
+final class _AuthAssets implements AuthAssets {
+  const _AuthAssets({required this.welcomeIllustration, required this.errorIllustration});
+
+  @override
+  final AssetRef welcomeIllustration;
+  @override
+  final AssetRef errorIllustration;
+}
 ```
 
-Profile has its own illustration contract (the reusable avatar belongs to the UI kit):
+The other contracts follow the same required-constructor pattern; here are their semantic getters. Profile has its own illustration contract (the reusable avatar belongs to the UI kit):
 
 ```dart
 abstract interface class ProfileAssets {
@@ -136,30 +152,22 @@ abstract interface class UiKitAsstes {
 }
 ```
 
-These are semantic interfaces. They do not expose directory names, generated classes, or a particular brand's naming conventions.
+These are semantic interfaces. They do not expose directory names, generated classes, or a particular brand's naming conventions. Their public constructors create private value implementations, so a host can build a configuration without writing its own `implements AuthAssets` class.
 
 When a feature grows, add its semantic getter and required constructor argument together. Dart catches incomplete implementations and brand configurations that omit the new argument. File availability and widget provider ancestry still need runtime checks.
 
 This does not prove that the file exists or that a provider is present above a widget. Those are separate properties, and we will test them separately.
 
-## Compose the contracts instead of merging their members
+## Group contracts in a brand configuration
 
-The application needs all four contracts:
+AuroraAssets and EmberAssets expose separate `common`, `auth`, `profile`, and
+`settings` configurations. They are simple concrete facades, with no shared base
+asset aggregate or application dependency.
 
-```dart
-abstract interface class AppAssets {
-  UiKitAsstes get common;
-  AuthAssets get auth;
-  ProfileAssets get profile;
-  SettingsAssets get settings;
-}
-```
-
-Why not make one large interface implement every feature interface?
-
-Because feature names provide useful context. Two features might both want an `errorIllustration`, yet need different artwork. With `assets.auth.errorIllustration` and `assets.profile.emptyActivity`, each decision remains independent.
-
-Composition also allows sharing. Independence does not require separate files; it means the brand gets to choose the mapping.
+Keeping these groups separate gives a role useful context. Two features might
+both need an error illustration while choosing different images. A brand can also
+map several roles to the same file. Each app registers the configurations its
+screens actually consume; a standalone host needs only its selected contracts.
 
 ## Put the files in the brand
 
@@ -207,27 +215,23 @@ FlutterGen provides typed access to the files. Our interfaces describe what the 
 ```dart
 AssetRef _asset(String path) => AssetRef(path: path, package: AuroraFiles.package);
 
-final class AuroraAssets implements AppAssets {
+final class AuroraAssets {
   const AuroraAssets();
 
-  @override
   UiKitAsstes get common => UiKitAsstes(
     logo: _asset(AuroraFiles.common.logo.path),
     emptyState: _asset(AuroraFiles.common.emptyState.path),
     avatar: _asset(AuroraFiles.profile.avatar.path),
   );
 
-  @override
   AuthAssets get auth => AuthAssets(
     welcomeIllustration: _asset(AuroraFiles.auth.welcome.path),
     errorIllustration: _asset(AuroraFiles.common.emptyState.path),
   );
 
-  @override
   ProfileAssets get profile =>
       ProfileAssets(emptyActivity: _asset(AuroraFiles.common.emptyState.path));
 
-  @override
   SettingsAssets get settings => SettingsAssets(
     notificationsIllustration: _asset(AuroraFiles.settings.notifications.path),
     savedIllustration: _asset(AuroraFiles.settings.saved.path),
@@ -262,18 +266,19 @@ The directory name `common` also does not create sharing on its own. Sharing hap
 
 ## Install providers once, above navigation
 
-At the application boundary, `AppAssetsScope` exposes the contracts:
+The branded apps group their provider registration in app-local widgets:
+AuroraAssetsScope and EmberAssetsScope. For example:
 
 ```dart
-class AppAssetsScope extends StatelessWidget {
-  const AppAssetsScope({
-    required this.assets,
+class AuroraAssetsScope extends StatelessWidget {
+  const AuroraAssetsScope({
     required this.child,
+    this.assets = const AuroraAssets(),
     super.key,
   });
 
-  final AppAssets assets;
   final Widget child;
+  final AuroraAssets assets;
 
   @override
   Widget build(BuildContext context) => MultiProvider(
@@ -288,7 +293,11 @@ class AppAssetsScope extends StatelessWidget {
 }
 ```
 
-The scope wraps the app's `MaterialApp`, so its navigator, pages, dialogs, and bottom sheets share the same configuration. Placing providers inside a single route would make them unavailable to some routes created by the surrounding navigator.
+AuroraApp wraps its root content with `AuroraAssetsScope(assets: _assets, child: ...)`;
+EmberApp uses EmberAssetsScope. Each scope sits above MaterialApp/navigation, so
+pages, dialogs, and bottom sheets can read the same configuration. These small
+widgets contain provider registration; session state, themes, and navigation
+remain in the applications. Standalone hosts register only their own contracts.
 
 Inside authentication, the feature reads its own interface:
 
@@ -305,32 +314,58 @@ There is no import from `brand_aurora` in that widget. The feature does not choo
 
 The example selects its brand at startup, so a non-listening `read` is appropriate. A product that switches brands during a running session would need reactive reads and a clear replacement strategy.
 
-There is also a tradeoff here: Provider resolves widget ancestry at runtime. Supplying the application-level `AppAssets` is required by the app constructor, but mounting an isolated feature without its provider still produces a runtime error. A feature integration test should cover that wiring.
+There is also a tradeoff here: required configuration constructors catch omitted image arguments, but Provider resolves widget ancestry at runtime. Mounting a feature without its provider still produces a runtime error. Integration tests cover that separate wiring concern.
 
-## Keep the app entry point small
+## Every feature can be used independently
 
-Aurora's entry point chooses its assets, name, and color seed:
+**Authentication, Profile, and Settings can each be used without a brand package
+and without the other features.** From the asset side, the host only needs to
+inject the feature's asset contract and any shared UI kit contract its widgets read.
+The images can live in a brand package or in that application's own asset directory.
+
+The public entry points currently require:
+
+| Feature | Asset providers | Other host dependencies |
+| --- | --- | --- |
+| `AuthPage` | `AuthAssets` | `AccountRepository`, `onSignedIn` |
+| `ProfilePage` | `ProfileAssets`, `UiKitAsstes` | A signed-in `AccountRepository` |
+| `SettingsPage` | `SettingsAssets`, `UiKitAsstes` | A signed-in repository, `onSignOut`, `onAppearanceChanged` |
+
+For example, Profile does not need AuthPage to be present in its widget tree. It
+needs a repository with an established session. A standalone demo can sign into
+the in-memory repository before mounting the page; a real host supplies its own
+session lifecycle. Settings follows the same principle.
+
+Asset injection completes visual configuration, while repositories and callbacks
+remain ordinary feature dependencies. The brand is an optional way to organize
+files and configurations, rather than a prerequisite for using the feature.
+
+The runnable `auth_demo` proves this for authentication. Its success screen also
+uses an avatar, so the host provides `UiKitAsstes` alongside `AuthAssets`, even
+though AuthPage itself reads only AuthAssets. Profile and Settings have the same
+independent public integration boundaries; the repository does not include separate
+standalone applications or standalone end-to-end tests for those two yet.
+
+## Let each app compose its own features
+
+AuroraApp and EmberApp each own a local SessionBloc, their theme, navigation, and
+asset scope. Their selected asset configurations are small constants:
 
 ```dart
-class AuroraApp extends StatelessWidget {
-  const AuroraApp({this.repository, super.key});
+const _assets = AuroraAssets();
+const _appName = 'Aurora';
+const _tagline = 'A little more possibility.';
+const _seedColor = Color(0xFF167D8D);
 
-  final AccountRepository? repository;
-
-  @override
-  Widget build(BuildContext context) => DemoApp(
-    name: 'Aurora',
-    tagline: 'A little more possibility.',
-    seedColor: const Color(0xFF167D8D),
-    assets: const AuroraAssets(),
-    repository: repository,
-  );
-}
+void main() => runApp(const AuroraApp());
 ```
 
-Ember supplies `EmberAssets` and its own presentation values. The shared shell constructs the same flows for both applications.
+Ember chooses EmberAssets and its own presentation values in its application.
+The host wiring is intentionally local; the three feature implementations and
+UI kit widgets are the reusable parts. A brand package knows nothing about the
+app's session, route selection, or root widget.
 
-The full relationship looks like this:
+The full branded-host relationship looks like this:
 
 ![Two applications select independent brand implementations of the same feature contracts.](article/images/architecture.png)
 
@@ -387,7 +422,7 @@ tree shaking.
 
 The repository also includes `ui_kit_demo`, a plain application whose only runtime
 dependencies are Flutter and `ui_kit`. It does not import either brand, any feature,
-the shared app shell, or the mocked domain package.
+or the mocked domain package.
 
 It owns three original SVGs in its application asset directory and supplies an
 ordinary configuration:
@@ -416,7 +451,7 @@ or default-image package is needed: the host supplies every required reference.
 A feature package should not require the branded application shell either. The
 `auth_demo` app hosts the existing `AuthPage` and its Bloc directly. Its runtime
 workspace dependencies are `feature_auth`, `ui_kit`, and `demo_domain`, plus Flutter
-and the Provider library. There is no brand, app shell, profile feature, or settings
+and the Provider library. There is no brand, profile feature, or settings
 feature in its runtime dependency graph.
 
 The app declares two local auth illustrations and a local avatar image, and provides
@@ -469,7 +504,7 @@ Authentication validates the form, shows a loading state, and displays the brand
 
 After sign-in, Profile loads an in-memory account. Editing the display name and biography updates the screen and adds an activity entry. Settings lets you change notifications, a weekly digest, and dark appearance. Saving applies the appearance preference, and a confirmation dialog handles sign-out.
 
-Both apps use the same repository contract and mock implementation. State is managed with Blocs; repositories are constructor-injected. The asset providers only supply visual dependencies.
+Both branded apps use the same repository contract and mock implementation. Feature state is managed with Blocs; repositories are constructor-injected. The small standalone hosts handle their own surrounding UI and callbacks. Asset providers only supply visual dependencies.
 
 The mock retains edits until the app restarts. It does not represent secure authentication, persistent storage, or a backend integration. Keeping those concerns small makes the asset boundary easier to inspect.
 
@@ -490,7 +525,7 @@ make build-web
 make check-bundles
 ```
 
-The script verifies six files for the selected brand, no UI kit image files, and no files from the other brand. It also checks that the other brand is absent, source files contain no identical copies, and bundled bytes match the originals.
+For each branded app, the script verifies six own SVGs and no other-app, other-brand, or UI kit images. Each standalone demo contains three host-owned SVGs and no brand artwork. It compares source/bundled bytes, checks exact duplicates, and traverses runtime dependency graphs to exclude unrelated feature/application packages.
 
 That gives us a concrete, limited claim about these web builds. It is not an Android download-size benchmark, and it does not replace checking Android or iOS artifacts with the SDK and build configuration you ship.
 
@@ -499,8 +534,8 @@ That gives us a concrete, limited claim about these web builds. It is not an And
 The tests answer different questions:
 
 1. Do all eight semantic references resolve to real files, with six distinct physical keys and the correct package owner for the avatar?
-2. Can each application complete sign-in, profile editing, preference saving, and sign-out with its provider configuration?
-3. Does the release web output contain only the selected brand's artwork?
+2. Can both branded apps complete their three flows, and can the standalone auth host sign in and out with its own providers?
+3. Does each release web output contain only its selected brand's or standalone host's artwork?
 
 There is also a small-phone layout smoke test for the sign-in screen. The same journey runs for Aurora and Ember, which makes the shared implementation visible in behavior rather than only in a folder diagram.
 
@@ -510,11 +545,11 @@ No single check substitutes for the others.
 
 ## Adding the next brand
 
-A third brand needs its own package, its files, and implementations of the existing contracts. Its application selects that package and supplies the theme values.
+A third brand needs its own package, its files, and mappings into the existing required configurations. Its application selects that package and supplies the theme values.
 
 The authentication, profile, and settings implementations do not change.
 
-A new feature requirement is a different kind of change. Add its getter and required constructor argument together, then supply the mapping in every brand and update the app inventory. The compiler catches missing interface implementations and constructor arguments.
+A new feature requirement is a different kind of change. Add its getter and required constructor argument together, then update the mappings in every affected branded or standalone host and the relevant asset-loading tests. The compiler catches missing interface implementations and constructor arguments.
 
 For a single small app, this structure may be more machinery than the asset set needs. It becomes useful when features are shared across products and asset ownership is starting to spread across package boundaries.
 
@@ -537,6 +572,9 @@ make gen
 make run-aurora
 # In a separate terminal:
 make run-ember
+# Independent package demos:
+make run-ui-kit-demo
+make run-auth-demo
 ```
 
 Use `avery@example.com` and `demo1234`, or press **Fill demo account**.

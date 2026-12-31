@@ -9,8 +9,6 @@ dependencies:
     sdk: flutter
   ui_kit:
     path: ../../ui_kit
-  app_shell:
-    path: ../../app_shell
   feature_auth:
     path: ../../features/feature_auth
   feature_profile:

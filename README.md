@@ -61,7 +61,6 @@ packages/
     feature_settings/        # SettingsAssets + preferences and sign-out
   ui_kit/                    # AssetRef, UiKitAsstes, small shared widgets
   demo_domain/               # Models, repository contract, in-memory mock
-  app_shell/                 # Application composition; AppAssets + provider scope
 medium-draft.md              # English article draft
 article/
   images/                    # Architecture and UI figures
@@ -69,15 +68,18 @@ scripts/
   check_bundles.py
 ```
 
-`app_shell` is an application composition package, not a foundational shared layer.
-It imports the three features. Features never import a brand or another feature.
-Brands implement the contracts and reference their own generated asset paths.
+Each branded application owns its root widget, local SessionBloc, navigation,
+theme, and app-local asset scope. AuroraAssetsScope and EmberAssetsScope group
+their four Provider registrations above MaterialApp. There is no shared
+application-composition package.
+Brands contain only image files and ready-made feature/UI kit configurations.
+Features never import a brand, another feature, or an application.
 
-`AppAssetsScope` provides four contracts above `MaterialApp`, so pages, dialogs,
-and sheets share the same brand configuration. Feature widgets read their own
-contract with `context.read<AuthAssets>()`, for example. Asset configuration is
-static during an app session. For live brand switching, use a reactive read and
-an explicit replacement strategy.
+Each app provides the contracts it consumes above MaterialApp/navigation. Aurora
+and Ember install UiKitAsstes, AuthAssets, ProfileAssets, and SettingsAssets;
+auth_demo installs only AuthAssets and UiKitAsstes. Pages, dialogs, and sheets can
+read the same configuration. It is selected at startup; live replacement would
+require reactive reads and an explicit lifecycle strategy.
 
 ## Assets and deduplication
 
@@ -110,7 +112,7 @@ files are included for convenient reading and must not be edited manually.
 Flutter does **not** remove a declared image just because a getter is unused.
 A selected dependency's declared assets are bundled. Keep each app dependent on
 its own brand and inspect output with the SDK you ship. The bundle check verifies
-this property for the two web builds; it is not an APK size benchmark.
+this property for both branded builds and both standalone builds; it is not an APK size benchmark.
 
 ## Reusable widgets use explicit assets
 
@@ -139,6 +141,19 @@ arguments are compile-time errors. File availability and Provider ancestry are
 still verified at runtime. Reusing the same reference for several semantic roles
 shares one physical file without copying it.
 
+## Each feature can be hosted independently
+
+Auth, Profile, and Settings depend on asset contracts rather than a brand or one
+another. A host can provide the expected contracts from its own files and mount
+only the selected feature. The [host-requirements table](AGENTS.md#host-requirements)
+lists the exact providers and normal repository/session/callback dependencies.
+Profile and Settings additionally read UiKitAsstes for the shared avatar.
+
+Each host composes its selected feature providers directly in its application.
+The runnable auth_demo shows independent
+Auth hosting. Standalone Profile/Settings apps have not been added or separately
+end-to-end tested. ui_kit_demo demonstrates shared widgets without any feature.
+
 ## Standalone UI kit app (no brand package)
 
 ```sh
@@ -146,8 +161,7 @@ make run-ui-kit-demo
 ```
 
 Or choose **UI Kit Demo (Debug)** in VS Code/Cursor. Its only runtime dependencies
-are the Flutter SDK and the local `ui_kit` package; there is no app shell, feature,
-domain, brand, or Provider dependency in the application.
+are the Flutter SDK and the local `ui_kit` package; there is no feature, domain, brand, or Provider dependency in the application.
 
 The app owns three original SVGs in `apps/ui_kit_demo/assets/` and configures the
 UI kit directly:
@@ -177,7 +191,7 @@ make run-auth-demo
 
 Or choose **Auth Demo (Debug)**. This host uses the real `feature_auth` screen and
 Bloc, the existing in-memory `MockAccountRepository`, `ui_kit`, and Provider.
-It has no brand, app-shell, profile-feature, or settings-feature dependency.
+It has no brand, profile-feature, or settings-feature dependency.
 
 The host owns three original SVGs: two for authentication and one for the shared avatar.
 It supplies the existing auth contract:
@@ -236,12 +250,13 @@ See [the verification record](VERIFICATION.md) for the actual checks and their l
 
 1. Add a workspace brand package with its own artwork and asset declarations.
 2. Configure FlutterGen with package-aware output and generate accessors.
-3. Implement `AppAssets` and the four typed contracts.
+3. Expose the required configurations from the brand facade and register their
+   providers in the host application.
 4. Add an app entry point with its theme seed and only that brand dependency.
 5. Verify the app flow and inspect its built asset bundle.
 
 No existing feature implementation needs to change to add a brand. New semantic
-roles require updating their interface, required constructor arguments, and inventory.
+roles require updating their interface, required constructor arguments, and asset-loading tests.
 Every brand must supply a reference. Dart catches incomplete custom implementations
 and omitted constructor arguments; Provider ancestry and file availability require
 runtime checks.

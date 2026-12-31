@@ -9,7 +9,6 @@ workspace:
   - apps/auth_demo
   - packages/ui_kit
   - packages/demo_domain
-  - packages/app_shell
   - packages/features/feature_auth
   - packages/features/feature_profile
   - packages/features/feature_settings

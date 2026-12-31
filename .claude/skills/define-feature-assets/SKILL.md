@@ -1,6 +1,6 @@
 ---
 name: define-feature-assets
-description: Define or migrate semantic asset interfaces for a feature package in this white-label Flutter example.
+description: Define or migrate semantic asset interfaces for a reusable Flutter feature, including its required value configuration and host-specific Provider wiring.
 ---
 
 Read and follow [the canonical define-feature-assets workflow](../../../.agents/skills/define-feature-assets/SKILL.md).

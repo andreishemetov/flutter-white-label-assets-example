@@ -1,6 +1,6 @@
 ---
 name: add-brand-asset
-description: Add a semantic asset getter to a feature or common contract, optionally binding a supplied image to a selected brand with exact-content deduplication.
+description: Add a required semantic asset role or bind supplied artwork to a brand package or standalone app, checking exact-content duplication and the affected host mappings.
 ---
 
 Read and follow [the canonical add-brand-asset workflow](../../../.agents/skills/add-brand-asset/SKILL.md).

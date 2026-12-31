@@ -1,8 +1,9 @@
-# Agent instructions and white-label asset skills
+# Coding agents and asset workflows
 
-All instructions are in English. These are repository-local Markdown workflows;
-they do not install software or create an automatic watcher/code generator.
-Open this repository as the working folder so the agent can discover them.
+All project instructions and workflows are in English. They are repository-local
+Markdown instructions, not an installed watcher or automatic interface generator.
+Open this repository as the working folder; reload a session if its skill list
+is cached. If commands are unavailable, ask the agent to read the explicit path.
 
 ## Entry points
 
@@ -12,48 +13,49 @@ Open this repository as the working folder so the agent can discover them.
 | Claude Code | `CLAUDE.md` imports `AGENTS.md` | `.claude/skills/<name>/SKILL.md` |
 | Cursor | `AGENTS.md` + `.cursor/rules/white-label-assets.mdc` | `.cursor/skills/<name>/SKILL.md` |
 
-The full workflows live only in `.agents/skills`. Claude and Cursor entry points
-contain discovery metadata and a link to the matching canonical workflow. This
-keeps the task instructions consistent without depending on filesystem symlinks.
-After adding these files, reload the project/session if a tool has cached its
-skill list. If your client does not expose a command, ask it to read the skill's
-repository-relative path explicitly.
+The complete workflows live in `.agents/skills`; Claude/Cursor entries carry the
+same discovery metadata and route there without filesystem symlinks. Change the
+canonical body once, and synchronize metadata when a name/description changes.
 
-## Define a feature contract
+## Features work without brands
 
-Codex:
+Each feature can be hosted on its own. Supply the asset providers listed in
+[the host-requirements table](../AGENTS.md#host-requirements), plus the normal
+repository/session/callbacks. Every app owns its own Provider wiring, navigation,
+and session state; there is no shared application-composition package.
+
+`auth_demo` is the runnable Auth example: it provides AuthAssets and UiKitAsstes
+for its success-page avatar. Profile/Settings also need UiKitAsstes because their
+pages use AvatarWidget; their mock repository must already be signed in. Dedicated
+standalone Profile/Settings apps have not been added or separately tested.
+
+## Define a contract
 
 ```text
 $define-feature-assets feature=feature_auth
 ```
 
-Claude Code / Cursor (select the skill from the slash command menu):
+Use `/define-feature-assets` in Claude/Cursor, selecting it from their command
+menu where available. The agent reuses AuthAssets, its required factory and private
+value implementation, and updates only the appropriate host integration. Contracts
+are hand-maintained Dart source; FlutterGen generates file accessors only.
 
-```text
-/define-feature-assets feature=feature_auth
-```
-
-The agent inspects the actual package and semantic asset usage. Existing
-`AuthAssets` is reused. A full migration updates its app wiring and brand adapters;
-this is source editing by the agent, not FlutterGen generating an interface.
-
-## Create a brand package
+## Explicitly create a brand
 
 ```text
 /create-brand-assets app=apps/aurora_app brand=solar output=packages/brands/brand_solar
-Create and wire the brand using the current app's mappings as the starting point.
+Create and wire Solar using the current host mappings as the starting point.
 ```
 
-For Codex, use `$create-brand-assets` with the same arguments. `output` makes the
-package destination explicit. The workflow follows the app's runtime dependencies
-and composition, configures FlutterGen, deduplicates identical source bytes, and
-implements its contracts. Creating a third application is separate scope; include
-that instruction if you want one. Source art from existing brands is preserved
-where those brands still use it.
+For Codex, use `$create-brand-assets`. The `output` parameter makes the destination
+explicit. The workflow discovers the actual host's contracts and runtime graph,
+configures FlutterGen, checks exact duplicates, and preserves other apps' artwork.
+It must not force all features into a host that uses only authentication. Creating
+another app is separate scope. Using a standalone feature does not require this skill.
 
-## Add an asset
+## Add or bind an asset
 
-Contract only:
+Contract only, with no file transfer:
 
 ```text
 /add-brand-asset feature=feature_settings name=securityIllustration
@@ -65,35 +67,32 @@ Bind supplied artwork to a brand:
 /add-brand-asset feature=feature_settings source=/tmp/security.svg name=securityIllustration brand=aurora
 ```
 
-For Codex, use `$add-brand-asset`. Use `feature=common` for a role in
-`UiKitAsstes`. With no brand, no file is copied. A new role requires its getter,
-required constructor argument, and inventory entry. Each brand must supply a
-reference before the apps compile. A single-brand mapping does not silently
-populate other brands; supply both Aurora and Ember mappings for an end-to-end
-compiling change.
+Bind a role to files in a standalone application:
 
-Deduplication means reusing an existing physical file for matching bytes. The
-current checker does not compare visually similar artwork, and it checks only
-SVGs for the two original brands. Workflows describe how to extend its inventory
-and scope when the example grows.
+```text
+/add-brand-asset feature=common source=/tmp/avatar.svg name=avatar app=apps/auth_demo
+```
 
-## Explicit package integration
+For Codex, use `$add-brand-asset`. Use `brand` or `app` as the physical owner;
+with neither, files stay untouched. An existing role needs a binding update, not
+another getter. New roles require the getter, required constructors, concrete
+field, relevant asset-loading tests, and each affected host mapping. If only one mapping
+was requested, report other incomplete consumers instead of inventing images.
 
-The application supplies every image through a brand package. `ui_kit` and feature
-packages contain contracts and widgets, not image files or implicit defaults.
-`AvatarWidget` requires its `asset` argument, and all contract constructors require
-their references. Add a new required role to the interface, constructor, concrete
-implementation, inventory, and each brand mapping together.
+Brand references retain the generated package name. App-local references omit
+`AssetRef.package`. Reuse exact-content files without copying; hash comparisons
+do not detect perceptually similar artwork. The checker covers the two brands
+and both standalone demos and must be extended when ownership/inventory grows.
 
-## Maintaining these instructions
+## Maintaining instructions
 
-Edit `AGENTS.md` for project-wide decisions. Edit the canonical skill for its
-workflow. If its name/description changes, keep the two tool entry points aligned.
-Adding instructions does not grant permission to commit, push, or publish.
+Edit `AGENTS.md` for project-wide decisions and canonical SKILL.md files for task
+workflows. Keep Claude/Cursor routing and metadata aligned. Instruction files do
+not authorize commits, pushes, article publication, or a visibility/license change.
 
-Provider documentation for discovery and project instructions:
+Tool documentation:
 
 - [Codex skills](https://developers.openai.com/codex/skills/)
 - [Claude Code skills](https://code.claude.com/docs/en/skills)
-- [Claude Code project instructions](https://code.claude.com/docs/en/memory)
+- [Claude project instructions](https://code.claude.com/docs/en/memory)
 - [Cursor skills](https://cursor.com/docs/context/skills)

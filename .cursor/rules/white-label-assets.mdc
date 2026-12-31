@@ -7,3 +7,6 @@ Read the root `AGENTS.md` for architecture, commands, and change scope.
 Task skills are available under `.cursor/skills/` and route to the canonical
 `.agents/skills/` workflows. Read the matching workflow for asset changes; for
 unrelated tasks use the project guide without loading every skill.
+
+Use the host-requirements table in AGENTS.md to preserve standalone integration.
+Keep composition in the host app; do not require a brand or unrelated features.

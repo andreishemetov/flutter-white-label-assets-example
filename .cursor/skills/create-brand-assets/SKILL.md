@@ -1,6 +1,6 @@
 ---
 name: create-brand-assets
-description: Create a white-label brand asset package for an application by discovering its feature contracts and mapping package-owned files.
+description: Create an explicitly requested brand asset package for an app by discovering its actual contracts and preserving its runtime feature boundaries.
 ---
 
 Read and follow [the canonical create-brand-assets workflow](../../../.agents/skills/create-brand-assets/SKILL.md).

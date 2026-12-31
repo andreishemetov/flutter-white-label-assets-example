@@ -9,12 +9,18 @@ dependencies:
     sdk: flutter
   ui_kit:
     path: ../../packages/ui_kit
-  app_shell:
-    path: ../../packages/app_shell
   demo_domain:
     path: ../../packages/demo_domain
   brand_aurora:
     path: ../../packages/brands/brand_aurora
+  feature_auth:
+    path: ../../packages/features/feature_auth
+  feature_profile:
+    path: ../../packages/features/feature_profile
+  feature_settings:
+    path: ../../packages/features/feature_settings
+  flutter_bloc: ^8.1.6
+  provider: ^6.1.5+1
 dev_dependencies:
   flutter_test:
     sdk: flutter

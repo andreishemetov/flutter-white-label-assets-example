@@ -1,7 +1,6 @@
 import 'package:aurora_app/main.dart';
 import 'package:brand_aurora/brand_aurora.dart';
 import 'package:demo_domain/demo_domain.dart';
-import 'package:app_shell/app_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:ui_kit/ui_kit.dart';
 import 'package:flutter/services.dart';
@@ -10,8 +9,18 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('Brand assets exist and the other brand is absent', (tester) async {
     const assets = AuroraAssets();
-    final keys = assets.all.map((asset) => asset.keyName).toSet();
-    expect(assets.all.length, 8);
+    final references = <AssetRef>[
+      assets.common.logo,
+      assets.common.emptyState,
+      assets.auth.welcomeIllustration,
+      assets.auth.errorIllustration,
+      assets.common.avatar,
+      assets.profile.emptyActivity,
+      assets.settings.notificationsIllustration,
+      assets.settings.savedIllustration,
+    ];
+    final keys = references.map((asset) => asset.keyName).toSet();
+    expect(references.length, 8);
     expect(keys.length, 6);
     expect(assets.common.avatar.package, 'brand_aurora');
     expect(assets.auth.errorIllustration.keyName, assets.common.emptyState.keyName);

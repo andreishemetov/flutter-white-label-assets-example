@@ -1,3 +1,4 @@
+import 'package:brand_ember/brand_ember.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_profile/feature_profile.dart';
 import 'package:feature_settings/feature_settings.dart';
@@ -5,12 +6,13 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:ui_kit/ui_kit.dart';
 
-import 'app_assets.dart';
+/// Installs this application's visual dependencies above its navigation tree.
+class EmberAssetsScope extends StatelessWidget {
+  const EmberAssetsScope({required this.child, this.assets = const EmberAssets(), super.key});
 
-class AppAssetsScope extends StatelessWidget {
-  const AppAssetsScope({required this.assets, required this.child, super.key});
-  final AppAssets assets;
   final Widget child;
+  final EmberAssets assets;
+
   @override
   Widget build(BuildContext context) => MultiProvider(
     providers: [

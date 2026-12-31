@@ -1,26 +1,39 @@
 # Publishing notes
 
-Suggested title: **White-Label Assets in Flutter: Shared Features, Different Brands**
+Title: **White-Label Assets in Flutter: Shared Features, Different Brands**
 
-Suggested subtitle: **A practical workspace with two apps, three features, and typed asset contracts.**
+Subtitle: **Two brands, three reusable features, and two standalone demos with typed asset contracts.**
 
-Suggested Medium tags: Flutter, Dart, Software Architecture, Mobile Development, White Label.
+Suggested tags: Flutter, Dart, Software Architecture, Mobile Development, White Label.
 
-The article is written in English and uses only fictional names and original artwork.
-Companion repository: [flutter-white-label-assets-example](https://github.com/andreishemetov/flutter-white-label-assets-example).
-The draft includes this public URL near the beginning and in the run instructions.
+The root `medium-draft.md` is the English article. Its examples use fictional names
+and original demo artwork. Companion repository:
+[flutter-white-label-assets-example](https://github.com/andreishemetov/flutter-white-label-assets-example).
+Local additions need to be pushed before readers can access them there; only do so
+when the user requests it.
 
-Medium does not render Mermaid directly. Upload `images/architecture.svg` if supported,
-or use `images/architecture.png`. Six actual browser screenshots are included: `aurora-auth.png`, `aurora-profile.jpg`,
-`aurora-settings.jpg`, and the corresponding three Ember files (auth PNG, profile/settings JPG). The draft
-uses two of them. Keep the diagram caption in the article.
+## Claims to preserve
 
-Recheck package versions and the bundle-isolation result with your publication SDK.
-The draft intentionally makes no measured APK size claim and no claim that Flutter
-removes individual unused images from a selected dependency.
+- Each feature can be hosted independently of brands and other features by supplying
+  its asset providers and ordinary repository/session/callback dependencies.
+- Profile and Settings also consume UiKitAsstes through their shared avatar UI.
+- auth_demo is the runnable standalone feature example; separate standalone
+  Profile/Settings apps and their end-to-end tests have not been created.
+- Constructors require references. Missing providers/files are runtime concerns.
+- The packages have no default artwork or fallback mechanism. No per-image tree
+  shaking or measured APK/native download-size savings are claimed.
+- Hash checks cover identical bytes, not perceptual duplicates. Bundle/runtime
+  checks cover the four current apps with the tested SDK.
 
-Choose a license before publishing the companion repository. No license or rights
-transfer has been selected on your behalf.
+## Figures
 
-The standalone application screenshot is `images/ui-kit-demo.jpg`, included in the
-article section about using the UI kit without a brand.
+Upload the files referenced by Markdown image links in the root article. Those
+links resolve under `article/images/`; paths from this notes file start at `images/`.
+The draft uses the architecture figure, four branded screenshots, and the standalone
+UI kit screenshot. Other branded screenshots remain available as optional figures.
+Use `images/architecture.png` for Medium; keep `images/architecture.svg` as the
+editable vector source. There is no separate standalone-auth screenshot yet.
+
+Recheck versions and verification results before publication. Native Android/iOS
+projects are included but native builds/device runs were not verified. Choose a
+license explicitly if publishing the code under one; none has been selected here.
